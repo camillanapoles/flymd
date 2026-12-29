@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "cache_schema": 1,
+  "node_version": "22",
+  "_doc": "Política da automação: o que bloqueia, o que só informa, como o merge automático e o monitor se comportam. Ver docs/gsd/AUTOMACAO.md.",
+  "tasks": {
+    "governance": {
+      "command": "node scripts/gsd/verify.mjs",
+      "blocking": true
+    },
+    "test": {
+      "command": "npm test",
+      "blocking": true
+    },
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "blocking": false,
+      "why": "baseline de erros pré-existentes no repositório; passa a bloquear quando a Fase 2 (Baseline verde) fechar"
+    },
+    "build": {
+      "command": "npm run build",
+      "blocking": true
+    },
+    "rust": {
+      "command": "cargo check --manifest-path src-tauri/Cargo.toml",
+      "blocking": false,
+      "why": "exige libwebkit2gtk e toolchain Rust no runner; roda como sinal, não como bloqueio"
+    }
+  },
+  "automerge": {
+    "label": "gsd:automerge",
+    "method": "squash",
+    "delete_branch": true,
+    "require_checks": ["gate"]
+  },
+  "monitor": {
+    "stale_days": 5,
+    "recover_label": "gsd:auto-recover",
+    "max_recoveries": 1
+  }
+}

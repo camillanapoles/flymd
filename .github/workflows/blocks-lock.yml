@@ -1,0 +1,55 @@
+# GSD · Lock de blocos (SHA256) — registra o último estado VERDE da main
+#
+# O lock é a memória de "o que está construído e verificado". Com ele, o monitor sabe quais blocos
+# podem ser reutilizados sem reexecutar suíte, e o `--verify` acusa divergência.
+#
+# Roda sob demanda (ou ao fechar um milestone). Não roda em push para não gerar commits automáticos
+# a cada merge.
+name: GSD · Lock de blocos
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commitar o lock atualizado na branch atual'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    name: lock
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Calcular lock
+        run: |
+          node scripts/ci/blocks.mjs --lock --base HEAD --head HEAD
+          echo "### Lock de blocos" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          node scripts/ci/blocks.mjs --status | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commitar (se mudou)
+        if: inputs.commit
+        run: |
+          if git diff --quiet -- .github/gsd/blocks.lock.json; then
+            echo "Lock já estava atualizado — nada a commitar."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/gsd/blocks.lock.json
+          git commit -m "docs(gsd): atualiza lock de blocos (SHA256) [skip ci]"
+          git push

@@ -44,6 +44,26 @@ q.md
 
 # 本地 AI/调试等与程序无关的目录/文件
 .claude/
+
+# ── GSD Core ────────────────────────────────────────────────────────────────
+# O motor do GSD é reinstalável (npx @opengsd/gsd-core@latest --claude --local
+# --relative-includes) e NÃO é versionado: ~920 arquivos / 20 MB por escopo.
+# Já coberto por .claude/ acima. O que É versionado:
+#   AGENTS.md, CLAUDE.md, .planning/**, docs/gsd/**, scripts/gsd/**
+# Estado volátil do GSD (cache, trabalho em andamento, worktrees temporárias):
+.planning/tmp/
+.planning/.cache/
+.planning/async-jobs/
+.planning/.gsd-outgoing-milestone
+.planning/active-workstream
+.planning/current-agent-id.txt
+.planning/HANDOFF.json
+.planning/threads/
+
+# Estado local da automação de CI (artefatos de execução, nunca versionados)
+.gsd/
+gsd-*.log
+cycle.txt
 DEBUG_PATCH_MARKER.txt
 next.md
 pdf.md

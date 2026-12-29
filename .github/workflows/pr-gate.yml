@@ -1,0 +1,156 @@
+# GSD · PR Gate — o pipeline principal (montado com blocos reutilizáveis)
+#
+# Fluxo:
+#   plan  → descobre blocos alterados por SHA256 e as tasks necessárias (só o que mudou roda)
+#   tasks → matriz de blocos reutilizáveis (_task.yml), com reuso de resultados já verificados
+#   gate  → agrega veredito, comenta no PR (comentário único) e publica o estado do ciclo GSD
+#   merge → squash automático quando há label de automerge, checks verdes e SHA do head confere
+name: GSD · PR Gate
+
+on:
+  pull_request:
+    # `labeled`/`unlabeled`: sem isso, aplicar o label gsd:automerge não reevalua o PR
+    # (e o merge automático nunca dispararia depois dos checks).
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: 'Branch base'
+        type: string
+        default: main
+
+permissions:
+  contents: read
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: gsd-gate-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: plan
+    uses: ./.github/workflows/_plan.yml
+    with:
+      base_ref: ${{ github.base_ref || inputs.base_ref || 'main' }}
+    permissions:
+      contents: read
+
+  tasks:
+    name: task · ${{ matrix.task }}
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/_task.yml
+    with:
+      task: ${{ matrix.task }}
+      blocks: ${{ matrix.blocks }}
+      cache_key: ${{ matrix.cache_key }}
+      blocking: ${{ matrix.blocking }}
+    permissions:
+      contents: read
+      actions: write
+
+  gate:
+    name: gate
+    needs: [plan, tasks]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Baixar resultados das tasks
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: gsd-result-*
+          path: .gsd/results
+          merge-multiple: true
+
+      - name: Reconstruir o plano para a avaliação
+        env:
+          CHANGED: ${{ needs.plan.outputs.changed_blocks }}
+          AFFECTED: ${{ needs.plan.outputs.affected_blocks }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          FINGERPRINT: ${{ needs.plan.outputs.fingerprint }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const split = (s) => (s || "").split(",").filter(Boolean);
+            const plan = {
+              changed_blocks: split(process.env.CHANGED),
+              affected_blocks: split(process.env.AFFECTED),
+              matrix: JSON.parse(process.env.MATRIX || "[]"),
+              fingerprint: process.env.FINGERPRINT || null,
+            };
+            fs.mkdirSync(".gsd", { recursive: true });
+            fs.writeFileSync(".gsd/plan.json", JSON.stringify(plan, null, 2));
+          '
+
+      - name: Estado do ciclo GSD (continuidade)
+        continue-on-error: true
+        env:
+          NO_COLOR: '1'
+        run: node scripts/gsd/verify.mjs --status --no-color > cycle.txt 2>&1 || true
+
+      - name: Avaliar veredito
+        id: evaluate
+        continue-on-error: true
+        run: |
+          node scripts/ci/evaluate.mjs \
+            --results .gsd/results \
+            --plan .gsd/plan.json \
+            --cycle cycle.txt \
+            --comment .gsd/comment.md
+
+      - name: Comentar no PR (comentário único)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GSD_PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/ci/comment.mjs --file .gsd/comment.md
+
+      - name: Falhar se bloqueado
+        if: steps.evaluate.outcome == 'failure'
+        run: |
+          echo "::error::GSD Gate bloqueado — veja o comentário do PR e docs/gsd/AUTOMACAO.md"
+          exit 1
+
+  automerge:
+    name: automerge
+    needs: gate
+    if: >
+      github.event_name == 'pull_request' &&
+      needs.gate.result == 'success' &&
+      github.event.pull_request.draft == false &&
+      contains(github.event.pull_request.labels.*.name, 'gsd:automerge')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge squash (só se o SHA do head conferir)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
+            --squash \
+            --match-head-commit "${{ github.event.pull_request.head.sha }}" \
+            --subject "merge(gsd): #${{ github.event.pull_request.number }} ${{ github.event.pull_request.title }}"
