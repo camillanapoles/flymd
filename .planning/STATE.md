@@ -51,6 +51,7 @@ Progress: [███░░░░░░░] 33%
 
 - [Phase 1.1]: CI decide por **conteúdo** (SHA256 por bloco), não por caminho nem por commit: task só roda se o insumo mudou; resultado verde é cacheado pela própria chave de insumo e reaproveitado.
 - [Phase 1.1]: `typecheck` e `rust` entram como **não bloqueantes** (`policy.json`), porque o repositório não tem baseline verde desses dois; passam a bloquear quando a Fase 2 fechar.
+- [Investigação 2026-12-29]: o APK Android parou por **abandono de trilha**, não por falha de CI — o app mobile vive numa branch `android` do upstream (último commit/release `android-v0.1.6` em 2026-01-16) que divergiu do `main` e não existe neste fork. Decisão: tratar como requisito de Fase 5 (TOOL-02) com spike antes de prometer prazo; relatório em `.planning/reports/ANDROID-APK.md`.
 - [Phase 1.1]: merge automático é **opt-in** (label `gsd:automerge`) com `--match-head-commit`, para não mesclar um SHA diferente do avaliado.
 
 - [Phase 1]: governança vive em `AGENTS.md` (raiz, versionado) porque `.claude/` é gitignored neste repositório.

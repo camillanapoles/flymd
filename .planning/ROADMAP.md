@@ -93,7 +93,13 @@ Plans:
 **Requirements**: [TOOL-01, TOOL-02, TOOL-03]
 **Success Criteria** (what must be TRUE):
   1. `engines` no `package.json` declara Node/npm e CI usa a mesma versão
-  2. `BUILD_ANDROID.md` reproduz um build a partir de ambiente limpo, com versões fixadas
+  2. `BUILD_ANDROID.md` reproduz um build a partir de ambiente limpo, com versões fixadas.
+     *Desbloqueio conhecido (2026-12-29, ver `.planning/reports/ANDROID-APK.md`):* o app Android vive numa
+     branch `android` divergente (141 à frente / 364 atrás do `main`, 82 arquivos) que este fork não tem;
+     faltam os `scripts/patch-android-*.cjs`, `src/platform/androidSaf.ts`, a UI mobile dedicada e os
+     segredos `ANDROID_KEYSTORE_*`/`TAURI_PRIVATE_KEY`. Publicar APK exige, nesta ordem:
+     (i) spike de portabilidade do delta mobile sobre a `main`; (ii) reinserir o gatilho `android-v*`;
+     (iii) documentar o caminho "APK debug sem assinatura" para quem só quer testar.
   3. Licença coerente entre `package.json`, `README.md` e `THIRD-PARTY-NOTICES.md`
 **Plans**: TBD
 
