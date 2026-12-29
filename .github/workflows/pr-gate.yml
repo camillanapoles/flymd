@@ -36,7 +36,7 @@ jobs:
       contents: read
 
   tasks:
-    name: tasks
+    name: task · ${{ matrix.task }}
     needs: plan
     if: needs.plan.outputs.run == 'true'
     strategy:
@@ -102,7 +102,9 @@ jobs:
 
       - name: Estado do ciclo GSD (continuidade)
         continue-on-error: true
-        run: node scripts/gsd/verify.mjs --status > cycle.txt 2>&1 || true
+        env:
+          NO_COLOR: '1'
+        run: node scripts/gsd/verify.mjs --status --no-color > cycle.txt 2>&1 || true
 
       - name: Avaliar veredito
         id: evaluate

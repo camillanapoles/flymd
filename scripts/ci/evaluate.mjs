@@ -130,6 +130,22 @@ if (blocked.length || warnings.length || missingNotable.length) {
   lines.push('')
 }
 
+const withErrors = rows.filter((r) => !r.ok && (r.errors?.length || r.errors_count))
+if (withErrors.length) {
+  lines.push('<details><summary>Saída das falhas</summary>')
+  lines.push('')
+  for (const r of withErrors) {
+    lines.push(`**\`${r.task}\`** — ${r.errors_count ?? r.errors.length} linha(s) de erro${r.blocking ? '' : ' (não bloqueante)'}`)
+    lines.push('')
+    lines.push('```text')
+    for (const e of r.errors ?? []) lines.push(e)
+    lines.push('```')
+    lines.push('')
+  }
+  lines.push('</details>')
+  lines.push('')
+}
+
 if (CYCLE_PATH && existsSync(CYCLE_PATH)) {
   const cycle = readFileSync(CYCLE_PATH, 'utf8').trim()
   if (cycle) {

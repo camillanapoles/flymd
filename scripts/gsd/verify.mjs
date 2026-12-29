@@ -431,8 +431,12 @@ if (FLAG_JSON) {
 }
 
 const icon = { FAIL: '❌', WARN: '⚠️ ', PASS: '✅', INFO: 'ℹ️ ' }
-const color = { FAIL: '\x1b[31m', WARN: '\x1b[33m', PASS: '\x1b[32m', INFO: '\x1b[36m' }
-const reset = '\x1b[0m'
+// Cor só quando faz sentido: TTY, sem NO_COLOR e sem --no-color (o comentário do PR é texto puro).
+const USE_COLOR = !args.has('--no-color') && !process.env.NO_COLOR && !process.env.GITHUB_ACTIONS
+const color = USE_COLOR
+  ? { FAIL: '\x1b[31m', WARN: '\x1b[33m', PASS: '\x1b[32m', INFO: '\x1b[36m' }
+  : { FAIL: '', WARN: '', PASS: '', INFO: '' }
+const reset = USE_COLOR ? '\x1b[0m' : ''
 
 console.log('')
 console.log('  GSD · verificação de governança — flymd')

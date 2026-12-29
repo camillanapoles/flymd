@@ -241,7 +241,6 @@ function buildPlan() {
       blocks: sorted.join(','),
       cache_key: sha256(`${config.schema ?? 1}|${task}|${keySource}`).slice(0, 40),
       blocking: policy?.tasks?.[task]?.blocking !== false,
-      command: policy?.tasks?.[task]?.command ?? '',
     })
   }
 

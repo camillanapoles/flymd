@@ -147,23 +147,41 @@ jobs:
 
       - name: Publicar resultado (para o gate avaliar)
         if: always()
+        env:
+          TASK: ${{ inputs.task }}
+          BLOCKS: ${{ inputs.blocks }}
+          CACHE_KEY: ${{ inputs.cache_key }}
+          BLOCKING: ${{ inputs.blocking }}
+          REUSED: ${{ steps.verified.outputs.cache-hit }}
+          CONCLUSION: ${{ steps.run.outcome }}
         run: |
-          mkdir -p .gsd/results
-          reused='${{ steps.verified.outputs.cache-hit }}'
-          conclusion='${{ steps.run.outcome }}'
-          [ -z "$reused" ] && reused='false'
-          [ -z "$conclusion" ] && conclusion='skipped'
-          cat > ".gsd/results/${{ inputs.task }}.json" <<JSON
-          {
-            "task": "${{ inputs.task }}",
-            "blocks": "${{ inputs.blocks }}",
-            "cache_key": "${{ inputs.cache_key }}",
-            "blocking": ${{ inputs.blocking }},
-            "conclusion": "$conclusion",
-            "reused": "$reused",
-            "verified_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          }
-          JSON
+          node -e '
+            const fs = require("fs");
+            const task = process.env.TASK;
+            const log = `gsd-${task}.log`;
+            let errors = [];
+            let total = 0;
+            if (fs.existsSync(log)) {
+              const hits = fs.readFileSync(log, "utf8").split("\n")
+                .map((l) => l.trim())
+                .filter((l) => l && /error TS|error\[|Error:|error:|not ok|FAILURE|panicked|Cannot find/i.test(l));
+              total = hits.length;
+              errors = hits.slice(0, 8).map((l) => l.slice(0, 220));
+            }
+            const result = {
+              task,
+              blocks: process.env.BLOCKS || "",
+              cache_key: process.env.CACHE_KEY || "",
+              blocking: process.env.BLOCKING === "true",
+              conclusion: process.env.CONCLUSION || "skipped",
+              reused: process.env.REUSED === "true" ? "true" : "false",
+              errors,
+              errors_count: total,
+              verified_at: new Date().toISOString(),
+            };
+            fs.mkdirSync(".gsd/results", { recursive: true });
+            fs.writeFileSync(`.gsd/results/${task}.json`, JSON.stringify(result, null, 2));
+          '
 
       - name: Upload do resultado (consumido pelo gate)
         if: always()
