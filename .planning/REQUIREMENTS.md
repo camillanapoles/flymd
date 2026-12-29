@@ -14,6 +14,9 @@ Requisitos do milestone atual (v1.5.0). Cada um mapeia para uma fase do `ROADMAP
 - [ ] **GOV-03**: Existe um verificador executável (`npm run gsd:verify`) que falha quando os artefatos de planejamento estão inconsistentes
 - [ ] **GOV-04**: Existe uma via rápida documentada para correções pequenas, sem perder o registro retroativo em `STATE.md`/`todos/`
 - [ ] **GOV-05**: `.planning/STATE.md` é atualizado ao fim de cada atividade, com posição, decisões e bloqueios
+- [ ] **GOV-06**: O CI é montado em blocos reutilizáveis e só executa o que mudou, decidido por SHA256 dos insumos
+- [ ] **GOV-07**: Resultado verde de uma task é cacheado por SHA256 dos insumos e reaproveitado (reuso comprovado, sem reexecução)
+- [ ] **GOV-08**: Existe monitor contínuo de PRs (dashboard, recuperação de falhas) e merge automático opt-in, mantendo o ciclo GSD visível
 
 ### Baseline técnico (BASE)
 
@@ -67,6 +70,9 @@ Adiado, fora do milestone atual.
 | GOV-03 | Phase 1 | Pending |
 | GOV-04 | Phase 1 | Pending |
 | GOV-05 | Phase 1 | Pending |
+| GOV-06 | Phase 1.1 | Pending |
+| GOV-07 | Phase 1.1 | Pending |
+| GOV-08 | Phase 1.1 | Pending |
 | BASE-01 | Phase 1 | Pending |
 | BASE-02 | Phase 2 | Pending |
 | BASE-03 | Phase 2 | Pending |

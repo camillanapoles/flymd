@@ -2,11 +2,11 @@
 gsd_state_version: '1.0'
 status: planning
 progress:
-  total_phases: 5
-  completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
-  percent: 20
+  total_phases: 6
+  completed_phases: 2
+  total_plans: 5
+  completed_plans: 5
+  percent: 33
 ---
 
 # Project State
@@ -20,17 +20,17 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 ## Current Position
 
-Phase: 1 of 5 (Fundação de governança GSD)
-Plan: 4 of 4 in current phase
+Phase: 1.1 of 6 (Automação do PR — INSERTED)
+Plan: 1 of 1 in current phase
 Status: Phase complete — próxima é Phase 2 (Baseline verde)
-Last activity: 2026-12-29 — bootstrap do GSD Core: instalação local+global, `.planning/` inicializado, mapa de código, governança e verificador
+Last activity: 2026-12-29 — automação de CI: blocos SHA256, reuso verificado por cache, gate com veredito no PR, monitor contínuo e merge opt-in
 
-Progress: [██░░░░░░░░] 20%
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: ~15 min
 - Total execution time: ~1.0 hours
 
@@ -39,6 +39,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1 | 4 | ~60 min | ~15 min |
+| 1.1 | 1 | ~40 min | ~40 min |
 
 **Recent Trend:**
 - Last 5 plans: 4 concluídos (bootstrap único)
@@ -47,6 +48,10 @@ Progress: [██░░░░░░░░] 20%
 ## Accumulated Context
 
 ### Decisions
+
+- [Phase 1.1]: CI decide por **conteúdo** (SHA256 por bloco), não por caminho nem por commit: task só roda se o insumo mudou; resultado verde é cacheado pela própria chave de insumo e reaproveitado.
+- [Phase 1.1]: `typecheck` e `rust` entram como **não bloqueantes** (`policy.json`), porque o repositório não tem baseline verde desses dois; passam a bloquear quando a Fase 2 fechar.
+- [Phase 1.1]: merge automático é **opt-in** (label `gsd:automerge`) com `--match-head-commit`, para não mesclar um SHA diferente do avaliado.
 
 - [Phase 1]: governança vive em `AGENTS.md` (raiz, versionado) porque `.claude/` é gitignored neste repositório.
 - [Phase 1]: instalação do gsd-core é híbrida — `--claude --local` (repo) + `--claude --global` (home) — sem vendorizar o motor no Git.
@@ -72,6 +77,6 @@ Progress: [██░░░░░░░░] 20%
 
 ## Session Continuity
 
-Last session: 2026-12-29 13:50
-Stopped at: Phase 1 concluída e verificada (`npm run gsd:verify`)
+Last session: 2026-12-29 14:40
+Stopped at: Phase 1.1 concluída (automação de PR); `npm run gsd:verify` verde
 Resume file: None

@@ -1,0 +1,184 @@
+# GSD · bloco reutilizável: TASK
+# Executa UMA suíte (test, typecheck, build, governance, rust) para os blocos informados.
+#
+# Duas camadas de reuso:
+#   1. chamador só invoca esta task se o digest dos insumos mudou (_plan.yml);
+#   2. aqui, o resultado é cacheado pela chave = cache_key (SHA256 dos insumos): se a mesma
+#      combinação já passou, o bloco é reconhecido como verificado e a suíte não roda de novo.
+# O comando é resolvido por allowlist interna (nunca vem de input) — sem injeção de shell.
+name: _task
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        description: 'governance | test | typecheck | build | rust'
+        type: string
+        required: true
+      blocks:
+        description: 'IDs dos blocos cobertos (informativo)'
+        type: string
+        required: false
+        default: ''
+      cache_key:
+        description: 'SHA256 dos insumos da task'
+        type: string
+        required: true
+      blocking:
+        description: 'Se true, falha reprova o PR (policy.json)'
+        type: boolean
+        required: false
+        default: true
+      node_version:
+        type: string
+        required: false
+        default: '22'
+    outputs:
+      outcome:
+        description: 'success | failure | reused'
+        value: ${{ jobs.task.outputs.outcome }}
+      reused:
+        value: ${{ jobs.task.outputs.reused }}
+
+jobs:
+  task:
+    name: ${{ inputs.task }} · ${{ inputs.blocks }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      outcome: ${{ steps.record.outputs.outcome }}
+      reused: ${{ steps.record.outputs.reused }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: inputs.task != 'rust'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: 'npm'
+
+      # ── camada 2: reuso declarado por SHA256 ────────────────────────────────
+      - name: Restaurar resultado verificado (SHA256)
+        id: verified
+        uses: actions/cache/restore@v4
+        with:
+          path: .gsd/verified/${{ inputs.task }}-${{ inputs.cache_key }}.json
+          key: gsd-v1-${{ runner.os }}-node${{ inputs.node_version }}-${{ inputs.task }}-${{ inputs.cache_key }}
+
+      - name: Bloco já verificado — reuso (sem reexecutar)
+        if: steps.verified.outputs.cache-hit == 'true'
+        run: |
+          echo "✅ \`${{ inputs.task }}\` não reexecutada: insumos idênticos (sha256 \`${{ inputs.cache_key }}\`) já verificados." >> "$GITHUB_STEP_SUMMARY"
+          echo "reused=true" >> "$GITHUB_OUTPUT"
+
+      - name: Instalar dependências
+        if: steps.verified.outputs.cache-hit != 'true' && inputs.task != 'governance' && inputs.task != 'rust'
+        run: npm ci --no-audit --no-fund
+
+      - name: Toolchain Rust
+        if: steps.verified.outputs.cache-hit != 'true' && inputs.task == 'rust'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        if: steps.verified.outputs.cache-hit != 'true' && inputs.task == 'rust'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Dependências de sistema (Linux/WebKit)
+        if: steps.verified.outputs.cache-hit != 'true' && inputs.task == 'rust'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      # ── execução (comando por allowlist) ────────────────────────────────────
+      - name: Executar suíte
+        id: run
+        if: steps.verified.outputs.cache-hit != 'true'
+        continue-on-error: ${{ !inputs.blocking }}
+        shell: bash
+        run: |
+          set -o pipefail
+          case "${{ inputs.task }}" in
+            governance) node scripts/gsd/verify.mjs ;;
+            test)       npm test ;;
+            typecheck)  npx tsc --noEmit ;;
+            build)      npm run build ;;
+            rust)       cargo check --manifest-path src-tauri/Cargo.toml ;;
+            *) echo "task desconhecida: ${{ inputs.task }}" >&2; exit 2 ;;
+          esac 2>&1 | tee "gsd-${{ inputs.task }}.log"
+
+      - name: Aviso de falha não bloqueante
+        if: steps.run.outcome == 'failure' && !inputs.blocking
+        run: |
+          echo "::warning::A task '${{ inputs.task }}' falhou, mas policy.json a marca como não bloqueante."
+          echo "⚠️ \`${{ inputs.task }}\` falhou (não bloqueante por política)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Registrar bloco verificado (SHA256)
+        if: steps.verified.outputs.cache-hit == 'true' || steps.run.outcome == 'success'
+        id: record
+        run: |
+          mkdir -p .gsd/verified
+          reused='${{ steps.verified.outputs.cache-hit }}'
+          cat > ".gsd/verified/${{ inputs.task }}-${{ inputs.cache_key }}.json" <<JSON
+          {
+            "task": "${{ inputs.task }}",
+            "blocks": "${{ inputs.blocks }}",
+            "cache_key": "${{ inputs.cache_key }}",
+            "verified_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "commit": "${GITHUB_SHA}",
+            "ref": "${GITHUB_REF}",
+            "reused": "${reused}"
+          }
+          JSON
+          outcome='success'
+          [ "$reused" = "true" ] && outcome='reused'
+          echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
+          echo "reused=$reused" >> "$GITHUB_OUTPUT"
+
+      - name: Salvar resultado no cache
+        if: steps.verified.outputs.cache-hit != 'true' && steps.run.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .gsd/verified/${{ inputs.task }}-${{ inputs.cache_key }}.json
+          key: gsd-v1-${{ runner.os }}-node${{ inputs.node_version }}-${{ inputs.task }}-${{ inputs.cache_key }}
+
+      - name: Publicar resultado (para o gate avaliar)
+        if: always()
+        run: |
+          mkdir -p .gsd/results
+          reused='${{ steps.verified.outputs.cache-hit }}'
+          conclusion='${{ steps.run.outcome }}'
+          [ -z "$reused" ] && reused='false'
+          [ -z "$conclusion" ] && conclusion='skipped'
+          cat > ".gsd/results/${{ inputs.task }}.json" <<JSON
+          {
+            "task": "${{ inputs.task }}",
+            "blocks": "${{ inputs.blocks }}",
+            "cache_key": "${{ inputs.cache_key }}",
+            "blocking": ${{ inputs.blocking }},
+            "conclusion": "$conclusion",
+            "reused": "$reused",
+            "verified_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          JSON
+
+      - name: Upload do resultado (consumido pelo gate)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gsd-result-${{ inputs.task }}
+          path: .gsd/results/${{ inputs.task }}.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload do log (diagnóstico)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gsd-log-${{ inputs.task }}
+          path: gsd-${{ inputs.task }}.log
+          retention-days: 7
+          if-no-files-found: ignore

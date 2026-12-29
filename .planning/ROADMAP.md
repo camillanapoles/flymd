@@ -15,6 +15,7 @@ suficiente para caber em um plano executável por um agente com contexto limpo.
 - Decimal phases (2.1, 2.2): inserções urgentes (marcadas com INSERTED)
 
 - [x] **Phase 1: Fundação de governança GSD** - instalar gsd-core (local + global), inicializar `.planning/`, regras em `AGENTS.md`, verificador executável e mapa de código
+- [x] **Phase 1.1: Automação do PR (INSERTED)** - pipeline em blocos SHA256, reuso verificado por cache, gate com veredito, monitor contínuo e merge automático opt-in
 - [ ] **Phase 2: Baseline verde** - garantir `npm test` e `npm run build` confiáveis e documentar o comando de verificação de cada área
 - [ ] **Phase 3: Desmonte incremental do `src/main.ts`** - extrair domínios com teste de regressão antes e medição de boot
 - [ ] **Phase 4: Rede de testes dos modos e exportadores** - regressão para código/leitura/WYSIWYG e fumaça de PDF/DOCX, rodando em CI
@@ -39,6 +40,21 @@ Plans:
 - [x] 01-02: Inicializar `.planning/` (config, PROJECT, REQUIREMENTS, ROADMAP)
 - [x] 01-03: Mapear o código existente em `.planning/codebase/`
 - [x] 01-04: Escrever governança (`AGENTS.md`, `docs/gsd/`) e o verificador `npm run gsd:verify`
+
+### Phase 1.1: Automação do PR (INSERTED)
+**Goal**: O trabalho no PR roda sozinho — só o que mudou, reaproveitando o que já foi verificado — e o ciclo GSD continua visível e avançando sem intervenção manual.
+**Depends on**: Phase 1
+**Requirements**: [GOV-06, GOV-07, GOV-08]
+**Success Criteria** (what must be TRUE):
+  1. `node scripts/ci/blocks.mjs --plan` produz a matriz de tasks a partir do diff, e um PR que só muda documentação não executa test/typecheck/build
+  2. A mesma combinação de insumos já verificada é reconhecida por SHA256 e registrada como "reuso verificado", sem reexecutar a suíte
+  3. O gate publica veredito em um comentário único do PR, com o próximo passo do ciclo GSD daquele branch
+  4. `pr-monitor.yml` roda por agendamento, atualiza o dashboard e reexecuta falhas apenas em PRs com label de recuperação
+  5. Merge automático acontece somente com label `gsd:automerge`, checks verdes e SHA do head conferindo
+**Plans**: 1 plan
+
+Plans:
+- [x] 01.1-01: blocos SHA256, workflows reutilizáveis, gate, monitor, automerge e documentação
 
 ### Phase 2: Baseline verde
 **Goal**: Saber exatamente o que "verde" significa neste repositório antes de qualquer refatoração, e conseguir reproduzir isso localmente e no CI.
@@ -84,12 +100,13 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+Phases execute in numeric order: 1 → 1.1 → 2 → 3 → 4 → 5
 Inserções urgentes entram como fase decimal (ex.: 3.1) sem renumerar o restante.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Fundação de governança GSD | 4/4 | Complete | 2026-12-29 |
+| 1.1. Automação do PR (INSERTED) | 1/1 | Complete | 2026-12-29 |
 | 2. Baseline verde | 0/TBD | Not started | - |
 | 3. Desmonte incremental do main.ts | 0/TBD | Not started | - |
 | 4. Rede de testes dos modos e exportadores | 0/TBD | Not started | - |

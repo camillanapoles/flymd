@@ -130,7 +130,25 @@ npm test && npm run gsd:verify      # antes de dizer que acabou
 
 ---
 
-## 8. Comandos de referência
+## 8. Automação (o que o CI faz por você)
+
+O pipeline é montado em blocos reutilizáveis e nunca roda tudo: ele olha o **SHA256 dos insumos**.
+
+| Camada | O que acontece |
+|--------|----------------|
+| 1 · gate por conteúdo | task só executa se algum arquivo do bloco (ou de quem depende dele) mudou |
+| 2 · reuso verificado | se aquele conjunto exato de insumos já passou, o resultado é reaproveitado |
+| 3 · lock de blocos | `.github/gsd/blocks.lock.json` registra o último estado verde da `main` |
+
+- **Não adicione suíte nova ao CI sem bloco.** Arquivo fora de bloco não dispara nada: rode `node scripts/ci/blocks.mjs --status` e acuse o ponto cego.
+- **`policy.json` manda no bloqueio.** Mudar o que reprova um PR é mudar esse arquivo — com justificativa escrita.
+- **Merge automático é opt-in** pelo label `gsd:automerge` + todos os checks verdes + mesmo SHA.
+- **O ciclo continua no PR:** o comentário do gate mostra o próximo passo do GSD naquele branch.
+- Detalhes e depuração: [`docs/gsd/AUTOMACAO.md`](docs/gsd/AUTOMACAO.md).
+
+---
+
+## 9. Comandos de referência
 
 ```bash
 npm run gsd:verify     # checa a integridade da governança (.planning, gates, drift)
@@ -140,12 +158,15 @@ npm test               # node --test tests/*.test.mjs
 npm run build          # vite build
 npx tsc --noEmit       # type-check real (hoje fora do pipeline)
 npm run tauri:dev      # app desktop em dev
+node scripts/ci/blocks.mjs --status          # blocos SHA256: o que mudou / o que está verificado
+node scripts/ci/blocks.mjs --plan --json     # plano de execução do CI
+GSD_DRY_RUN=1 node scripts/ci/monitor.mjs    # monitor de PRs sem efeitos colaterais
 node .claude/gsd-core/bin/gsd-tools.cjs init progress   # visão da CLI do GSD
 ```
 
 ---
 
-## 9. Quando não houver certeza
+## 10. Quando não houver certeza
 
 Pergunte **antes** de inventar. Toda resposta a uma pergunta de escopo vira decisão no `CONTEXT.md`
 da fase (`D-xx`). Decisão que afeta mais de uma fase é registrada em `PROJECT.md` → *Key Decisions*.

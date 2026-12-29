@@ -59,6 +59,11 @@ q.md
 .planning/current-agent-id.txt
 .planning/HANDOFF.json
 .planning/threads/
+
+# Estado local da automação de CI (artefatos de execução, nunca versionados)
+.gsd/
+gsd-*.log
+cycle.txt
 DEBUG_PATCH_MARKER.txt
 next.md
 pdf.md

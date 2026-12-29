@@ -10,6 +10,7 @@ Discutir → Planejar → Executar → Verificar → Entregar, com artefatos ver
 | [`FLUXO.md`](FLUXO.md) | vai executar uma atividade e precisa do passo a passo com prompts |
 | [`INSTALACAO.md`](INSTALACAO.md) | precisa instalar, atualizar, remover ou diagnosticar o motor |
 | [`COMANDOS.md`](COMANDOS.md) | quer o mapa de comandos (slash e CLI) e de artefatos |
+| [`AUTOMACAO.md`](AUTOMACAO.md) | quer entender o pipeline (blocos SHA256, cache verificado, gate, monitor, automerge) |
 
 ## Estado atual do projeto
 
@@ -23,6 +24,8 @@ Discutir → Planejar → Executar → Verificar → Entregar, com artefatos ver
 npm run gsd:verify     # integridade da governança (exit 1 em falha)
 npm run gsd:status     # resumo + próximo passo
 npm run gsd:progress   # visão da CLI do GSD
+node scripts/ci/blocks.mjs --status   # blocos verificados por SHA256
+node scripts/ci/blocks.mjs --plan     # o que o CI vai executar neste diff
 ```
 
 ## Estrutura mental

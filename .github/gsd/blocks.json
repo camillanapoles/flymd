@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "_doc": "Divisão do repositório em blocos verificáveis por SHA256. Editou um glob? Rode `node scripts/ci/blocks.mjs --status`. Ver docs/gsd/AUTOMACAO.md.",
+  "ignore": [
+    "node_modules/**",
+    "dist/**",
+    ".git/**",
+    ".claude/**",
+    "src-tauri/target/**",
+    ".planning/tmp/**",
+    ".planning/.cache/**",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.jpeg",
+    "**/*.gif",
+    "**/*.ico",
+    "**/*.mp4",
+    "**/*.pdf",
+    "**/*.jks",
+    "**/*.log"
+  ],
+  "blocks": {
+    "governance": {
+      "globs": [
+        ".planning/**",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "docs/gsd/**",
+        "scripts/gsd/**",
+        ".github/gsd/**"
+      ],
+      "depends_on": [],
+      "tasks": [
+        "governance"
+      ]
+    },
+    "toolchain": {
+      "globs": [
+        "package.json",
+        "package-lock.json",
+        "vite.config.ts",
+        "tsconfig.json",
+        "index.html",
+        ".github/workflows/**",
+        "scripts/ci/**",
+        "scripts/ensure-icons.cjs",
+        "scripts/*.py",
+        "scripts/*.sh",
+        "OSserver/**"
+      ],
+      "depends_on": [],
+      "tasks": [
+        "governance",
+        "test",
+        "typecheck",
+        "build"
+      ]
+    },
+    "core": {
+      "globs": [
+        "src/core/**",
+        "src/utils/**",
+        "src/platform.ts",
+        "src/theme.ts"
+      ],
+      "depends_on": [],
+      "tasks": [
+        "test",
+        "typecheck"
+      ]
+    },
+    "editor": {
+      "globs": [
+        "src/main.ts",
+        "src/decorate.ts",
+        "src/dialog.ts",
+        "src/html2md.ts",
+        "src/imePatch.ts",
+        "src/modes/**",
+        "src/wysiwyg/**",
+        "src/plugins/**",
+        "src/*.css"
+      ],
+      "depends_on": [
+        "core"
+      ],
+      "tasks": [
+        "test",
+        "typecheck"
+      ]
+    },
+    "library": {
+      "globs": [
+        "src/fileTree.ts",
+        "src/i18n.ts",
+        "src/icons.ts",
+        "src/mobile.ts",
+        "src/platform-integration.ts",
+        "src/ui/**",
+        "src/tabs/**",
+        "src/windows/**"
+      ],
+      "depends_on": [
+        "core"
+      ],
+      "tasks": [
+        "test",
+        "typecheck"
+      ]
+    },
+    "extensions": {
+      "globs": [
+        "src/extensions/**",
+        "public/plugins/**",
+        "index.json",
+        "schema2.json",
+        "plugin.md",
+        "plugin.en.md",
+        "public/*.html",
+        "public/*.json",
+        "public/vendor/**"
+      ],
+      "depends_on": [
+        "core",
+        "library"
+      ],
+      "tasks": [
+        "typecheck"
+      ]
+    },
+    "exporters": {
+      "globs": [
+        "src/exporters/**",
+        "src/uploader/**"
+      ],
+      "depends_on": [
+        "core"
+      ],
+      "tasks": [
+        "typecheck"
+      ]
+    },
+    "backend": {
+      "globs": [
+        "src-tauri/**"
+      ],
+      "depends_on": [],
+      "tasks": [
+        "rust"
+      ]
+    },
+    "tests": {
+      "globs": [
+        "tests/**"
+      ],
+      "depends_on": [],
+      "tasks": [
+        "test"
+      ]
+    },
+    "docs": {
+      "globs": [
+        "README.md",
+        "README.en.md",
+        "ROADMAP.md",
+        "ROADMAP.en.md",
+        "BUILD_ANDROID.md",
+        "THIRD-PARTY-NOTICES.md",
+        "LICENSE",
+        ".gitignore",
+        "release-notes/**",
+        ".github/ISSUE_TEMPLATE/**"
+      ],
+      "depends_on": [],
+      "tasks": []
+    }
+  }
+}

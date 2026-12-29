@@ -1,0 +1,58 @@
+# GSD · Monitor de PRs — mantém o ciclo vivo sem ninguém pedir
+#
+# A cada 30 min (e sob demanda):
+#   - classifica todos os PRs abertos (liberado / rodando / falhando / sem checks / rascunho / parado);
+#   - atualiza UM comentário por PR com o dashboard (nunca duplica);
+#   - reexecuta checks falhos em PRs com label `gsd:auto-recover` (limite por política);
+#   - dispara o PR Gate em PRs sem nenhum check;
+#   - publica relatório no job summary e no artefato `.gsd/monitor.json`.
+name: GSD · Monitor de PRs
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Simular sem comentar/reexecutar'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: gsd-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: monitor
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Monitorar PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GSD_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node scripts/ci/monitor.mjs
+
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gsd-monitor-${{ github.run_id }}
+          path: .gsd/monitor.json
+          retention-days: 30
+          if-no-files-found: warn

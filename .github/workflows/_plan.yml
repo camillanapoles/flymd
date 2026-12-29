@@ -1,0 +1,92 @@
+# GSD · bloco reutilizável: PLANO
+# Calcula quais blocos mudaram (SHA256 por conteúdo) e devolve a matriz de tasks a executar.
+# Usado por pr-gate.yml e por qualquer workflow futuro que precise saber "o que rodar".
+name: _plan
+
+on:
+  workflow_call:
+    inputs:
+      base_ref:
+        description: 'Branch base para o diff (ex.: main)'
+        type: string
+        required: false
+        default: main
+      node_version:
+        description: 'Versão do Node'
+        type: string
+        required: false
+        default: '22'
+    outputs:
+      matrix:
+        description: 'JSON da matriz de tasks ({task, blocks, cache_key, blocking})'
+        value: ${{ jobs.plan.outputs.matrix }}
+      run:
+        description: "'true' se há tasks a executar"
+        value: ${{ jobs.plan.outputs.run }}
+      changed_blocks:
+        value: ${{ jobs.plan.outputs.changed_blocks }}
+      affected_blocks:
+        value: ${{ jobs.plan.outputs.affected_blocks }}
+      changed_files:
+        value: ${{ jobs.plan.outputs.changed_files }}
+      verified_blocks:
+        value: ${{ jobs.plan.outputs.verified_blocks }}
+      unverified_blocks:
+        value: ${{ jobs.plan.outputs.unverified_blocks }}
+      fingerprint:
+        description: 'SHA256 do mapa de blocos — muda quando qualquer insumo muda'
+        value: ${{ jobs.plan.outputs.fingerprint }}
+
+jobs:
+  plan:
+    name: plan · blocos e matriz
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.blocks.outputs.matrix }}
+      run: ${{ steps.blocks.outputs.run }}
+      changed_blocks: ${{ steps.blocks.outputs.changed_blocks }}
+      affected_blocks: ${{ steps.blocks.outputs.affected_blocks }}
+      changed_files: ${{ steps.blocks.outputs.changed_files }}
+      verified_blocks: ${{ steps.blocks.outputs.verified_blocks }}
+      unverified_blocks: ${{ steps.blocks.outputs.unverified_blocks }}
+      fingerprint: ${{ steps.blocks.outputs.fingerprint }}
+    steps:
+      - name: Checkout (histórico completo para o diff)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Garantir a ref base
+        run: |
+          git fetch --no-tags origin \
+            "+refs/heads/${{ inputs.base_ref }}:refs/remotes/origin/${{ inputs.base_ref }}"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Calcular blocos (SHA256) e matriz
+        id: blocks
+        run: |
+          node scripts/ci/blocks.mjs --plan \
+            --base "origin/${{ inputs.base_ref }}" \
+            --github-output
+
+      - name: Resumo do plano
+        if: always()
+        run: |
+          {
+            echo "### Plano de execução (blocos SHA256)"
+            echo ""
+            echo "- Base: \`origin/${{ inputs.base_ref }}\`"
+            echo "- Arquivos alterados: **${{ steps.blocks.outputs.changed_files }}**"
+            echo "- Blocos alterados: \`${{ steps.blocks.outputs.changed_blocks }}\`"
+            echo "- Blocos afetados (com dependentes): \`${{ steps.blocks.outputs.affected_blocks }}\`"
+            echo "- Blocos verificados no lock: \`${{ steps.blocks.outputs.verified_blocks }}\`"
+            echo "- Fingerprint: \`${{ steps.blocks.outputs.fingerprint }}\`"
+            echo ""
+            echo '```json'
+            echo '${{ steps.blocks.outputs.matrix }}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

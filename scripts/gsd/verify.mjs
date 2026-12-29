@@ -42,6 +42,12 @@ function projectRoot() {
 const ROOT = projectRoot()
 const PLANNING = join(ROOT, '.planning')
 const read = (relPath) => readFileSync(join(ROOT, relPath), 'utf8')
+
+/** Normaliza número de fase para o prefixo do diretório: 1 → "01", 1.1 → "01.1", 02 → "02". */
+const padPhase = (n) => {
+  const [int, dec] = String(n).split('.')
+  return int.padStart(2, '0') + (dec ? `.${dec}` : '')
+}
 const has = (relPath) => existsSync(join(ROOT, relPath))
 const dirs = (relPath) => {
   const abs = join(ROOT, relPath)
@@ -70,14 +76,25 @@ const CODEBASE_FILES = [
 
 const AGENTS_SECTIONS = [
   'Regras que não se negociam',
+  'Automação',
   'O laço obrigatório',
   'Gates',
   'Via rápida',
   'Definition of Done',
 ]
 
+const AUTOMATION_FILES = [
+  '.github/gsd/blocks.json',
+  '.github/gsd/policy.json',
+  '.github/workflows/_plan.yml',
+  '.github/workflows/_task.yml',
+  '.github/workflows/pr-gate.yml',
+  '.github/workflows/pr-monitor.yml',
+]
+
 const GOVERNANCE_DOCS = [
   'docs/gsd/README.md',
+  'docs/gsd/AUTOMACAO.md',
   'docs/gsd/GOVERNANCA.md',
   'docs/gsd/FLUXO.md',
   'docs/gsd/INSTALACAO.md',
@@ -241,10 +258,10 @@ function checkPhaseGates(roadmapPhases) {
     }
 
     // plano listado no roadmap mas ausente no disco
-    const phaseNumber = dir.match(/^(\d+)/)?.[1]
-    const roadmapPhase = roadmapPhases.find((p) => p.number === phaseNumber)
+    const dirNumber = dir.match(/^(\d+(?:\.\d+)?)/)?.[1] ?? null
+    const roadmapPhase = roadmapPhases.find((p) => padPhase(p.number) === dirNumber)
     if (roadmapPhase && plans.length && !verification.length) {
-      const progressRow = new RegExp(`\\|\\s*${phaseNumber}\\.?\\s[^|]*\\|[^|]*\\|\\s*Complete`, 'i')
+      const progressRow = new RegExp(`\\|\\s*${String(roadmapPhase.number).replace('.', '\\.')}\\.?\\s[^|]*\\|[^|]*\\|\\s*Complete`, 'i')
       if (progressRow.test(read('.planning/ROADMAP.md'))) {
         fail('G3', `Fase ${dir}: marcada Complete sem VERIFICATION.md`, '',
           'fase completa exige evidência de verificação')
@@ -306,6 +323,39 @@ function checkEngine() {
   }
 }
 
+// ---------------------------------------------------------------- automação (blocos SHA256)
+function checkAutomation() {
+  const missing = AUTOMATION_FILES.filter((f) => !has(f))
+  if (missing.length) {
+    warn('F1', 'Automação incompleta', missing.join(', '),
+      'veja docs/gsd/AUTOMACAO.md — sem isso o PR roda sem gate por blocos')
+  } else {
+    pass('F1', 'Automação presente (blocos, política, gate e monitor)')
+  }
+
+  if (has('.github/gsd/blocks.json')) {
+    try {
+      const cfg = JSON.parse(read('.github/gsd/blocks.json'))
+      const blocks = Object.keys(cfg.blocks ?? {})
+      const noTasks = blocks.filter((id) => (cfg.blocks[id].tasks ?? []).length === 0)
+      pass('F2', `${blocks.length} blocos definidos (${noTasks.length} só de digest: ${noTasks.join(', ') || '—'})`)
+    } catch {
+      fail('F2', 'blocks.json inválido', 'JSON não parseável', 'corrija o arquivo')
+    }
+  }
+
+  if (!has('.github/gsd/blocks.lock.json')) {
+    info('F3', 'Sem lock de blocos', 'nenhum bloco marcado como "verificado" — rode o workflow "GSD · Lock de blocos"')
+  } else {
+    try {
+      const lock = JSON.parse(read('.github/gsd/blocks.lock.json'))
+      pass('F3', `Lock de blocos de ${lock.generated_at ?? '—'} (${Object.keys(lock.blocks ?? {}).length} blocos)`)
+    } catch {
+      warn('F3', 'blocks.lock.json inválido', '', 'rode o workflow "GSD · Lock de blocos"')
+    }
+  }
+}
+
 // ---------------------------------------------------------------- drift
 function checkDrift() {
   let out = ''
@@ -335,7 +385,7 @@ function checkDrift() {
 function nextStep(roadmapPhases) {
   const phaseDirs = dirs('.planning/phases')
   const current = roadmapPhases.find((p) => {
-    const dir = phaseDirs.find((d) => d.startsWith(p.number.padStart(2, '0')))
+    const dir = phaseDirs.find((d) => d.startsWith(padPhase(p.number) + '-') || d === padPhase(p.number))
     if (!dir) return true
     const files = readdirSync(join(ROOT, '.planning/phases', dir))
     return !files.some((f) => f.endsWith('-VERIFICATION.md'))
@@ -344,8 +394,8 @@ function nextStep(roadmapPhases) {
   if (!current) {
     return 'Todas as fases abertas foram verificadas — abra a próxima fase (edite .planning/ROADMAP.md) ou feche o milestone.'
   }
-  const pad = current.number.padStart(2, '0')
-  const dir = phaseDirs.find((d) => d.startsWith(pad))
+  const pad = padPhase(current.number)
+  const dir = phaseDirs.find((d) => d.startsWith(pad + '-') || d === pad)
   if (!dir) return `Phase ${current.number} (${current.name}): rodar a discussão → criar .planning/phases/${pad}-<nome>/${pad}-CONTEXT.md`
   const files = readdirSync(join(ROOT, '.planning/phases', dir))
   if (!files.some((f) => f.endsWith('-CONTEXT.md'))) return `Phase ${current.number}: escrever ${pad}-CONTEXT.md (Discuss)`
@@ -363,6 +413,7 @@ checkState()
 const { phases } = checkRoadmap()
 checkPhaseGates(phases)
 checkGovernanceDocs()
+checkAutomation()
 checkEngine()
 checkDrift()
 
