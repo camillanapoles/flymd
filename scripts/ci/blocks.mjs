@@ -306,6 +306,10 @@ if (MODE === '--lock') {
     schema: config.schema ?? 1,
     generated_at: new Date().toISOString(),
     source: { base: BASE, head: HEAD },
+    // O que valia como "verde" no momento do lock — o lock herda a política, não inventa garantia.
+    policy: Object.fromEntries(
+      Object.entries(policy?.tasks ?? {}).map(([task, cfg]) => [task, cfg.blocking !== false ? 'blocking' : 'advisory']),
+    ),
     blocks: Object.fromEntries(
       Object.entries(blocks).map(([id, b]) => [
         id,

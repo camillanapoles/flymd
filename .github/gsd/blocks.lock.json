@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-29T14:27:51.470Z",
+  "source": {
+    "base": "main",
+    "head": "HEAD"
+  },
+  "policy": {
+    "governance": "blocking",
+    "test": "blocking",
+    "typecheck": "advisory",
+    "build": "blocking",
+    "rust": "advisory"
+  },
+  "blocks": {
+    "governance": {
+      "digest": "8b1894cb857ae528da1aca25fc33536ad96e3f62432949ac16a10e050f42e8b0",
+      "effective_digest": "ab8e75bda7c1eac814efff0287510dcd8e836b2ac74bf6cff8f6d21775c6b1b9",
+      "files": 42
+    },
+    "toolchain": {
+      "digest": "a53e9480ca1c811c3f9b014f682cf67d5576969f4936207faa086f1cdf4ec39a",
+      "effective_digest": "e4d250c22199e076321267b40495bcf4d24b4f4a1f62127f11b44ebb30a5c18f",
+      "files": 23
+    },
+    "core": {
+      "digest": "5d0a2bb0896a34cf37c3def29e94bf23dd801e13f0f0237f2d4516fbac4ca3d1",
+      "effective_digest": "f252947453c2db6e6a3847f9f2d6fa88415ba61380fa6704e2af027d322ffb17",
+      "files": 52
+    },
+    "editor": {
+      "digest": "1dda86b20cf768f31fc47c7059aadb7f955d9e8787a7c808d7456d8238947503",
+      "effective_digest": "d7e39faa06468be6f08fad11a7779320b39b78a0ac53249458f63be70f175987",
+      "files": 28
+    },
+    "library": {
+      "digest": "98346bf36422709768c5c4f09a5d5e5d62f2db870d9bf32d04ed08576309a917",
+      "effective_digest": "912818c2d88fc55b54724183d901f0174efbb3e66ce9502de98325e6edcc4e22",
+      "files": 31
+    },
+    "extensions": {
+      "digest": "624b231ebc53c150feba66cef8a35eb64305110d5388996d33426b7aff9b514d",
+      "effective_digest": "7e85f72313d61d9877f7f9806648e7f20e2c9dca66e620f01f384e393229099a",
+      "files": 82
+    },
+    "exporters": {
+      "digest": "8c7c8df20c7c5a2b697f512507cc9b4181cde21cd45acbfd22ddc26ba3ad0bc0",
+      "effective_digest": "fd62b4dddcc638a04fc9cad6908b545a16ee66fd234e4268f6a8cbfe2a1dc92f",
+      "files": 10
+    },
+    "backend": {
+      "digest": "1ed54626a41fa7828d3c31839b1474fe785840e2d2830dc8005934a40dff3801",
+      "effective_digest": "075f9662d0c3b1b5d554f03a666b2addcca3ca1c2bf7130c61d02fe8397fdb1e",
+      "files": 11
+    },
+    "tests": {
+      "digest": "b8a753c16ced3946e4df474b8ea01c640b56699e3b87576963798801c1c62652",
+      "effective_digest": "2e01895cf634ff511a3cd610547834ce141fba7752a166a1e6bceefe366821a5",
+      "files": 3
+    },
+    "docs": {
+      "digest": "7856617252ec525361b29026127524b725a88f549c55b171971ee7ff2de96182",
+      "effective_digest": "d3e5e90fe147f10004726be349667a70813bc85b0f69370811651e847147c489",
+      "files": 13
+    }
+  }
+}
