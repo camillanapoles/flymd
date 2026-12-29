@@ -46,6 +46,21 @@ node scripts/ci/blocks.mjs --plan --json # plano completo (o que o CI consome)
 Arquivo fora de qualquer bloco **nunca dispara task** — o `--status` acusa como *fora de bloco*.
 Se você criar um diretório novo, adicione o glob em `blocks.json`.
 
+### Estado medido (2026-12-29, PR #1)
+
+| Task | 1ª execução (frio) | Reexecução do mesmo SHA | Reuso |
+|------|--------------------|-------------------------|-------|
+| `governance` | 15 s | 10 s | ✅ reaproveitada |
+| `test` | 27 s | 13 s | ✅ reaproveitada |
+| `build` | 54 s | 10 s | ✅ reaproveitada |
+| `typecheck` | 25 s | 19 s | ❌ reexecuta (falha não entra no cache — 131 erros de baseline) |
+
+Total do gate: ~2 min no frio, ~1 min quente. `plan` leva 7–10 s.
+
+> **Nota operacional:** workflows sem gatilho `pull_request`/`push` (`pr-monitor.yml`, `blocks-lock.yml`)
+> só ficam acionáveis por `schedule`/`workflow_dispatch` **depois de estarem na branch padrão**. Em
+> branch de PR eles não aparecem em `gh workflow list` — é comportamento do GitHub, não bug.
+
 ---
 
 ## 2. As três camadas de economia (e de garantia)

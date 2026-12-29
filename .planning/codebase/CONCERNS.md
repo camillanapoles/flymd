@@ -6,8 +6,8 @@
 | # | Prio | Concern | Evidência | Encaminhamento |
 |---|------|---------|-----------|----------------|
 | 1 | P0 | `src/main.ts` com 477.789 bytes (≈13k linhas) concentra boot, UI e regras de negócio | `wc -c src/main.ts` | Fase 3 — extração incremental por domínio, um domínio por plano |
-| 2 | P0 | Nenhuma verificação de tipo no pipeline: `tsc` não está em script nem CI; o build é só esbuild | `package.json`, `tsconfig.json` (`noEmit`) | Fase 2 — adicionar `npx tsc --noEmit` como passo de verificação |
-| 3 | P1 | CI não roda `npm test`; 3 arquivos de teste cobrem pouca coisa | `.github/workflows/build.yml` | Fase 4 — job de teste em PR |
+| 2 | P0 | `tsc --noEmit` acusa **131 linhas de erro** e não está no pipeline (build é só esbuild) | medido no CI em 2026-12-29 (`gsd-log-typecheck`); exemplos: `src/core/htmlPasteImages.ts:174` (`Uint8Array` → `BlobPart`), `src/exporters/pdf.ts:202` (`getImageData` em `RenderingContext`), `src/extensions/extensionsPanel.ts:600-616` (`host` possivelmente nulo), `html2pdf.js` sem declaração de tipo | Fase 2 — baseline triado e `typecheck` passa a **bloquear** (`policy.json`) |
+| 3 | P1 | Cobertura de teste fina (3 arquivos) — **mas desde 2026-12-29 o `npm test` roda em todo PR** (gate por blocos) e está verde | `pr-gate.yml` · task `test` | Fase 4 — ampliar cobertura (fumaça de modos e exportadores) |
 | 4 | P1 | Áreas críticas sem teste: `webdavSync.ts` (149 KB), `pluginHost.ts` (88 KB), `wysiwyg/v2/index.ts` (106 KB), `exporters/pdf.ts` | lista de tamanhos | Fases 3 e 4 |
 | 5 | P1 | `panic = "abort"` + config de release sensível a performance sem benchmark registrado | `src-tauri/Cargo.toml` | Fase 2 — registrar baseline de boot (medido) |
 | 6 | P1 | Sincronização WebDAV pode apagar dados se a detecção de "remoto vazio" falhar | histórico v1.4.3 (correções repetidas) | Fase 4 — teste de regressão do gate de sessão |

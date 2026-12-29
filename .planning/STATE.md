@@ -64,8 +64,9 @@ Progress: [███░░░░░░░] 33%
 
 ### Blockers/Concerns
 
-- [Phase 2] `tsc --noEmit` pode acusar erros pré-existentes nos arquivos grandes — o plano precisa tratar o baseline de erros, não assumir zero.
+- [Phase 2] `tsc --noEmit` acusa **131 linhas de erro** (medido no CI em 2026-12-29). O plano da Fase 2 precisa triar por grupo (`src/core/htmlPasteImages.ts`, `src/exporters/pdf.ts`, `src/extensions/extensionsPanel.ts`, tipagem de `html2pdf.js`) em vez de assumir zero.
 - [Phase 3] Extração de `main.ts` sem rede de testes nos pontos tocados é arriscada: cada plano precisa de teste antes.
+- [Automação] `pr-monitor.yml` e `blocks-lock.yml` só ficam acionáveis (dispatch/schedule) **depois de entrarem na `main`** — workflows sem gatilho `pull_request`/`push` não são registrados a partir de branch.
 
 ## Deferred Items
 
@@ -77,6 +78,6 @@ Progress: [███░░░░░░░] 33%
 
 ## Session Continuity
 
-Last session: 2026-12-29 14:40
-Stopped at: Phase 1.1 concluída (automação de PR); `npm run gsd:verify` verde
+Last session: 2026-12-29 15:10
+Stopped at: Phase 1.1 validada no CI — gate verde, reuso 3/4 tasks comprovado, baseline de tipos medido (131 linhas)
 Resume file: None
