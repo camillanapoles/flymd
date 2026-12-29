@@ -56,6 +56,20 @@ Plans:
 Plans:
 - [x] 01.1-01: blocos SHA256, workflows reutilizáveis, gate, monitor, automerge e documentação
 
+### Phase 1.2: Handoff da governança para a trilha Android (INSERTED)
+**Goal**: A trilha `fork/android` — onde a entrega Android realmente acontece — passa a operar com o mesmo contrato de processo, com planejamento próprio e divergência medida por número.
+**Depends on**: Phase 1.1
+**Requirements**: [GOV-09, TOOL-04]
+**Success Criteria** (what must be TRUE):
+  1. Existe um commit aplicável (`git am`) que instala `AGENTS.md`, `docs/gsd/`, verificador, CI em blocos e `.planning/` próprio na trilha Android, validado com `git apply --check` + `verify.mjs` verde
+  2. `scripts/ci/divergence.mjs` + `divergence.yml` medem `behind`, arquivos em conflito e hotspots entre `main` e a trilha, com limites em `policy.json`
+  3. As regras de merge entre as trilhas (autoridade de escopo, cadência, orçamento de conflito, runbook em ondas) estão documentadas em `.planning/reports/ANDROID-LANE.md`
+  4. Nenhum arquivo de código de produto é alterado nesta fase (só governança e automação)
+**Plans**: 1 plan
+
+Plans:
+- [x] 01.2-01: port da governança (patch validado) + medição de divergência + estratégia das duas trilhas
+
 ### Phase 2: Baseline verde
 **Goal**: Saber exatamente o que "verde" significa neste repositório antes de qualquer refatoração, e conseguir reproduzir isso localmente e no CI.
 **Depends on**: Phase 1
@@ -106,13 +120,14 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 1.1 → 2 → 3 → 4 → 5
+Phases execute in numeric order: 1 → 1.1 → 1.2 → 2 → 3 → 4 → 5
 Inserções urgentes entram como fase decimal (ex.: 3.1) sem renumerar o restante.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Fundação de governança GSD | 4/4 | Complete | 2026-12-29 |
 | 1.1. Automação do PR (INSERTED) | 1/1 | Complete | 2026-12-29 |
+| 1.2. Handoff da governança para a trilha Android (INSERTED) | 1/1 | Complete | 2026-12-29 |
 | 2. Baseline verde | 0/TBD | Not started | - |
 | 3. Desmonte incremental do main.ts | 0/TBD | Not started | - |
 | 4. Rede de testes dos modos e exportadores | 0/TBD | Not started | - |

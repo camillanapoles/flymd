@@ -9,6 +9,7 @@ Requisitos do milestone atual (v1.5.0). Cada um mapeia para uma fase do `ROADMAP
 
 ### Governança (GOV)
 
+- [ ] **GOV-09**: O mesmo contrato de processo vale nas **duas trilhas** (`main` e `fork/android`), com planejamento separado por trilha e autoridade de escopo na `main`
 - [ ] **GOV-01**: Toda atividade no repositório segue o laço GSD (Discutir → Planejar → Executar → Verificar → Entregar) registrado em `.planning/`
 - [ ] **GOV-02**: `AGENTS.md` na raiz define as regras obrigatórias e é lido por qualquer agente (Claude Code, Codex, Cursor, Copilot, Arena)
 - [ ] **GOV-03**: Existe um verificador executável (`npm run gsd:verify`) que falha quando os artefatos de planejamento estão inconsistentes
@@ -40,6 +41,7 @@ Requisitos do milestone atual (v1.5.0). Cada um mapeia para uma fase do `ROADMAP
 
 - [ ] **TOOL-01**: Versão de Node/npm declarada em `engines` e alinhada entre CI e desenvolvimento
 - [ ] **TOOL-02**: Build Android documentado e reproduzível a partir de `BUILD_ANDROID.md`
+- [ ] **TOOL-04**: A divergência entre as trilhas é medida por número (`scripts/ci/divergence.mjs` + `divergence.yml`) e vira issue quando estoura o limite
 - [ ] **TOOL-03**: Divergência de licença (`package.json` NC vs. badge GPL-3.0 no README) resolvida
 
 ## v2 Requirements
@@ -82,6 +84,8 @@ Adiado, fora do milestone atual.
 | QUAL-01 | Phase 4 | Pending |
 | QUAL-02 | Phase 4 | Pending |
 | QUAL-03 | Phase 4 | Pending |
+| GOV-09 | Phase 1.2 | Complete |
+| TOOL-04 | Phase 1.2 | Complete |
 | TOOL-01 | Phase 5 | Pending |
 | TOOL-02 | Phase 5 | Pending |
 | TOOL-03 | Phase 5 | Pending |

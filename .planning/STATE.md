@@ -2,11 +2,11 @@
 gsd_state_version: '1.0'
 status: planning
 progress:
-  total_phases: 6
-  completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
-  percent: 33
+  total_phases: 7
+  completed_phases: 3
+  total_plans: 6
+  completed_plans: 6
+  percent: 43
 ---
 
 # Project State
@@ -20,12 +20,12 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 ## Current Position
 
-Phase: 1.1 of 6 (Automação do PR — INSERTED)
+Phase: 1.2 of 7 (Handoff da governança para a trilha Android — INSERTED)
 Plan: 1 of 1 in current phase
 Status: Phase complete — próxima é Phase 2 (Baseline verde)
-Last activity: 2026-12-29 — automação de CI: blocos SHA256, reuso verificado por cache, gate com veredito no PR, monitor contínuo e merge opt-in
+Last activity: 2026-12-29 — governança portada para `fork/android` (patch validado) + medição de divergência entre trilhas
 
-Progress: [███░░░░░░░] 33%
+Progress: [████░░░░░░] 43%
 
 ## Performance Metrics
 
@@ -40,6 +40,7 @@ Progress: [███░░░░░░░] 33%
 |-------|-------|-------|----------|
 | 1 | 4 | ~60 min | ~15 min |
 | 1.1 | 1 | ~40 min | ~40 min |
+| 1.2 | 1 | ~45 min | ~45 min |
 
 **Recent Trend:**
 - Last 5 plans: 4 concluídos (bootstrap único)
@@ -51,6 +52,9 @@ Progress: [███░░░░░░░] 33%
 
 - [Phase 1.1]: CI decide por **conteúdo** (SHA256 por bloco), não por caminho nem por commit: task só roda se o insumo mudou; resultado verde é cacheado pela própria chave de insumo e reaproveitado.
 - [Phase 1.1]: `typecheck` e `rust` entram como **não bloqueantes** (`policy.json`), porque o repositório não tem baseline verde desses dois; passam a bloquear quando a Fase 2 fechar.
+- [Phase 1.2]: **duas trilhas, um processo, dois planejamentos** — `main` manda no escopo/funcionalidade; `fork/android` manda na entrega Android (build, APK, mobile). A governança é compartilhada e sincronizada; `.planning/{PROJECT,REQUIREMENTS,ROADMAP,STATE,phases}` é por trilha.
+- [Phase 1.2]: a trilha Android recebe a governança como **commit aplicável** (`.planning/handoff/fork-android/gsd-port.patch`), validado por `git apply --check` + árvore idêntica + `verify.mjs` verde — não por cópia manual.
+- [Phase 1.2]: divergência entre trilhas entra no CI por número (`divergence.mjs`, limites em `policy.json` → `lanes`: behind ≤ 50, conflito ≤ 60 arquivos, `src/main.ts` ≤ 100 linhas). Hoje: **behind 367, conflito 57, `src/main.ts` 8.714 linhas** — dois limites já violados, o que é a dívida real a pagar na trilha Android.
 - [Investigação 2026-12-29]: o APK Android parou por **abandono de trilha**, não por falha de CI — o app mobile vive numa branch `android` do upstream (último commit/release `android-v0.1.6` em 2026-01-16) que divergiu do `main` e não existe neste fork. Decisão: tratar como requisito de Fase 5 (TOOL-02) com spike antes de prometer prazo; relatório em `.planning/reports/ANDROID-APK.md`.
 - [Phase 1.1]: merge automático é **opt-in** (label `gsd:automerge`) com `--match-head-commit`, para não mesclar um SHA diferente do avaliado.
 
