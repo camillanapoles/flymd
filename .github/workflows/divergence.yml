@@ -1,0 +1,64 @@
+# GSD · Monitor de divergência entre trilhas
+#
+# Mede diariamente a distância entre `main` (escopo/funcionalidade) e `fork/android` (entrega Android).
+# Roda `scripts/ci/divergence.mjs`; quando um limite de `.github/gsd/policy.json` → `lanes` é violado,
+# abre (ou reaproveita) UMA issue de acompanhamento — sem número, "está divergindo" é opinião.
+name: GSD · Divergência das trilhas
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # diário, 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      strict:
+        description: 'Falhar o job quando um limite for violado'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: gsd-divergence
+  cancel-in-progress: true
+
+jobs:
+  divergence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (histórico completo)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Buscar refs das duas trilhas
+        run: |
+          git fetch --no-tags origin \
+            +refs/heads/main:refs/remotes/origin/main \
+            +refs/heads/fork/android:refs/remotes/origin/fork/android
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Medir divergência
+        id: measure
+        run: node scripts/ci/divergence.mjs ${{ inputs.strict && '--strict' || '' }}
+
+      - name: Abrir/atualizar issue de acompanhamento
+        if: steps.measure.outputs.breach == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          título="GSD: trilha Android divergiu de main"
+          existente=$(gh issue list --state open --search "in:title \"$título\"" --json number -q '.[0].number // empty')
+          if [ -n "$existente" ]; then
+            gh issue comment "$existente" --body-file /tmp/divergence.md
+            echo "comentado na issue #$existente"
+          else
+            corpo=$(printf '%s\n\nRunbook de sincronização: `.planning/reports/ANDROID-LANE.md` §5.\n\n_Aberta automaticamente por \`divergence.yml\`._\n' "$(cat /tmp/divergence.md)")
+            gh issue create --title "$título" --body "$corpo" --label "gsd:divergence" || gh issue create --title "$título" --body "$corpo"
+          fi

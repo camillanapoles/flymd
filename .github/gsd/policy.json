@@ -31,11 +31,21 @@
     "label": "gsd:automerge",
     "method": "squash",
     "delete_branch": true,
-    "require_checks": ["gate"]
+    "require_checks": [
+      "gate"
+    ]
   },
   "monitor": {
     "stale_days": 5,
     "recover_label": "gsd:auto-recover",
     "max_recoveries": 1
+  },
+  "lanes": {
+    "base": "origin/main",
+    "head": "origin/fork/android",
+    "max_behind": 50,
+    "max_overlap_files": 60,
+    "max_main_ts_diff": 100,
+    "_doc": "Limites de divergência entre a trilha de produto (main) e a trilha Android. Ver .planning/reports/ANDROID-LANE.md e scripts/ci/divergence.mjs."
   }
 }
