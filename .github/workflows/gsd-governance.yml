@@ -1,0 +1,36 @@
+name: GSD Governance
+
+# Enforcement das regras de AGENTS.md: nenhum PR sem .planning/ consistente.
+# Não roda em push de tag — não interfere no build de release (build.yml).
+on:
+  pull_request:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verificar artefatos GSD
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          # mesmas versões do ambiente de desenvolvimento (ver docs/gsd/INSTALACAO.md)
+          node-version: '22'
+
+      - name: Instalar motor GSD Core (local, para o relatório completo)
+        continue-on-error: true
+        run: npx -y --package=@opengsd/gsd-core@latest -- gsd-core --claude --local --relative-includes
+
+      - name: Verificar governança
+        run: node scripts/gsd/verify.mjs
+
+      - name: Resumo no job
+        if: always()
+        run: node scripts/gsd/verify.mjs --status || true
