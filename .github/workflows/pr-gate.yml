@@ -9,7 +9,9 @@ name: GSD · PR Gate
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # `labeled`/`unlabeled`: sem isso, aplicar o label gsd:automerge não reevalua o PR
+    # (e o merge automático nunca dispararia depois dos checks).
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   workflow_dispatch:
     inputs:
       base_ref:
