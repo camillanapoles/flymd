@@ -1,3 +1,7 @@
+---
+last_mapped_commit: 338c7ac0f25fd538a9a3528ce55c399833770991
+last_mapped_at: 2026-12-29
+---
 # Concerns / Riscos
 
 **Analysis Date:** 2026-12-29
@@ -19,6 +23,9 @@
 | 12 | P3 | `.gitignore` com dezenas de entradas pessoais, duplicatas e até `.gitignore` listado dentro dele | `.gitignore` | v2 (`HYG-01`) |
 | 13 | P3 | `jsx: react-jsx` no `tsconfig.json` sem React no projeto (herança de template) | `tsconfig.json` | Fase 5 — remover |
 | 14 | P3 | `dist/` não é versionado, mas `index.json` (marketplace) é editado manualmente sem validação de schema | `index.json`, `schema2.json` | v2 — validar `index.json` contra `schema2.json` em CI |
+| 16 | **P1** | **Trilha Android congelada**: último APK `android-v0.1.6` em 2026-01-16; o app mobile vive numa branch `android` divergente (141 à frente / 364 atrás do `main`, 82 arquivos) que o fork nem possui | investigação completa em `.planning/reports/ANDROID-APK.md` · `gh api repos/flyhunterl/flymd/compare/main...android` | Fase 5 / spike — decidir entre reviver a trilha ou recomeçar mobile sobre a `main` |
+| 17 | P2 | README anuncia "安卓版（Beta）" mas não há APK novo desde jan-2026 (promessa sem entrega) | `README.md` + releases upstream | corrigir texto até a trilha voltar (ou marcar como congelada) |
+| 18 | P2 | Release Android depende de segredo (`ANDROID_KEYSTORE_*`, `TAURI_PRIVATE_KEY`) e o keystore é gitignored → fork só produz APK debug | `BUILD_ANDROID.md:33-57`, `.gitignore` | documentar no `BUILD_ANDROID.md` o caminho "debug sem assinatura" como única via em fork |
 | 15 | P3 | `.claude/` gitignored: a instalação do gsd-core não é versionada (por design), então um clone limpo não tem os comandos | `.gitignore` | Mitigado por `docs/gsd/INSTALACAO.md` + `npm run gsd:verify` |
 
 ## Regra de governança associada

@@ -1,3 +1,7 @@
+---
+last_mapped_commit: 338c7ac0f25fd538a9a3528ce55c399833770991
+last_mapped_at: 2026-12-29
+---
 # Structure
 
 **Analysis Date:** 2026-12-29
@@ -55,6 +59,17 @@ flymd/
 | 48.700 | `src/extensions/extensionsPanel.ts` |
 | 38.925 | `src/exporters/pdf.ts` |
 | 35.901 | `src/tabs/TabBar.ts` |
+
+## O que **não** está versionado (e por isso não vem no clone)
+
+| Caminho | Motivo | Consequência |
+|---------|--------|--------------|
+| `src-tauri/gen/` (inclui `gen/android`) | gerado por `tauri android init` | projeto Gradle nasce no build; sem NDK/JDK nas versões fixas, o build Android quebra |
+| `flymd-release.jks` (keystore) | segredo de assinatura | fork gera no máximo APK **debug** (`CONCERNS.md` #18) |
+| `.claude/` | motor do GSD, reinstalável | clone limpo não tem `/gsd-*` até reinstalar |
+| `dist/`, `src-tauri/target/` | artefatos de build | — |
+
+Para a trilha mobile ver `.planning/reports/ANDROID-APK.md`.
 
 ## Convenções de nomes
 

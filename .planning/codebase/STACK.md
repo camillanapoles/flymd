@@ -1,3 +1,7 @@
+---
+last_mapped_commit: 338c7ac0f25fd538a9a3528ce55c399833770991
+last_mapped_at: 2026-12-29
+---
 # Stack
 
 **Analysis Date:** 2026-12-29
@@ -42,6 +46,17 @@
 - Node 22.22.3 / npm 10.9.8 no ambiente de desenvolvimento; CI usa **Node 20** (`.github/workflows/build.yml`, `android-build.yml`).
 - `package.json` **não declara** `engines`.
 - `@opengsd/gsd-core@1.26.0` pede Node ≥ 24 — roda em 22 com aviso `EBADENGINE` (ver `.planning/codebase/CONCERNS.md`).
+
+## Trilha Android (estado real)
+
+- O APK **não é construído a partir deste `main`**. Ele vem de uma branch `android` do upstream, com
+  tags `android-v0.x.y` (última: **2026-01-16**). Ver `.planning/reports/ANDROID-APK.md`.
+- Toolchain fixada no CI Android: **NDK 26.1.10909125**, **JDK 17**, **Node 20**; `src-tauri/gen/android`
+  é gerado no build (não versionado).
+- Assinatura release: `ANDROID_KEYSTORE_*` / `TAURI_PRIVATE_KEY` (segredos); keystore fora do repo.
+- O que existe aqui de mobile: `src/mobile.ts`, `src/mobile.css` e comandos Rust `android_*`
+  (SAF: `android_pick_document`, `android_create_document`, `android_read_uri`, `android_write_uri`,
+  `android_persist_uri_permission`).
 
 ## Plataformas alvo
 

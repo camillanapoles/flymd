@@ -1,3 +1,7 @@
+---
+last_mapped_commit: 338c7ac0f25fd538a9a3528ce55c399833770991
+last_mapped_at: 2026-12-29
+---
 # Architecture
 
 **Analysis Date:** 2026-12-29
@@ -44,6 +48,11 @@
 **Exportadores (`src/exporters/`):** `pdf.ts` (~39 KB, paginação + progresso), `docx.ts`, `wps.ts` (WPS/WebDAV).
 
 **Uploader (`src/uploader/`):** S3 (`s3.ts`), ImgLa, PicList, config de store, diálogo de upload.
+
+**Mobile (`src/mobile.ts`, `src/mobile.css`, comandos Rust `android_*`):**
+- Purpose: adaptação de layout e acesso a arquivo no Android.
+- **Atenção:** a UI mobile completa (toolbar flutuante, seleção, SAF dedicado) vive na branch `android`
+  do upstream, que divergiu 141/364 commits deste `main`. Ver `.planning/reports/ANDROID-APK.md`.
 
 **Janelas (`src/windows/`):** janelas de editor adicionais, drag ghost, estado de maximização.
 

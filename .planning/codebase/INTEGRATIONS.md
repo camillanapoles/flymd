@@ -1,3 +1,7 @@
+---
+last_mapped_commit: 338c7ac0f25fd538a9a3528ce55c399833770991
+last_mapped_at: 2026-12-29
+---
 # Integrations
 
 **Analysis Date:** 2026-12-29
@@ -22,6 +26,14 @@
 ## Superfícies Tauri expostas (40 comandos)
 
 Grupos: `fs` (`read_text_file_any`, `write_text_file_any`, `list_dir_any`, `flymd_list_markdown_files`, `move_to_trash`, `force_remove_path`, Android SAF `android_*`), `git` (`git_status_summary`, `git_file_history`, `git_file_diff`, `git_init_repo`, `git_commit_snapshot`, `git_restore_file_version`), `upload` (S3/ImgLa/PicList + registro local de imagens enviadas), `http` (`http_xmlrpc_post`, `ai_novel_api`), `system` (`get_platform`, `get_cli_args`, `get_virtual_screen_size`, `get_network_proxy`, `set_network_proxy`, `check_update`, `run_installer`, `open_as_sticky_note`, `get_pending_open_path`).
+
+## Integração Android (SAF)
+
+Cinco comandos Rust dão acesso a arquivo no Android via Storage Access Framework:
+`android_pick_document`, `android_create_document`, `android_read_uri`, `android_write_uri`,
+`android_persist_uri_permission`. No lado TS o consumo da trilha mobile plena
+(`src/platform/androidSaf.ts`, `androidLibrary.ts`) **não existe neste `main`** — está na branch
+`android` do upstream. Ver `.planning/reports/ANDROID-APK.md`.
 
 ## Fronteiras e riscos
 
