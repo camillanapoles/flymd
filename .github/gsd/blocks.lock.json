@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-30T06:22:25.607Z",
+  "generated_at": "2026-12-30T06:27:01.376Z",
   "source": {
     "base": "origin/main",
     "head": "HEAD"
@@ -14,9 +14,9 @@
   },
   "blocks": {
     "governance": {
-      "digest": "1dd8ed1ab88575fc4a9587eb13ac7d044f8bd02ae5ea2353ac5e2eda105ab93a",
-      "effective_digest": "a08bc88b92268adda26d227f3a17fd22cf98fb705862d37383478bea62899463",
-      "files": 57
+      "digest": "07dfec9d977caa1ac65b55ecc14848358bc5c6399494bd46eda34f18404cea6c",
+      "effective_digest": "5705951cd8c3da503686776c9cbdfdb46c0061d037a5fe584219934271106cdc",
+      "files": 61
     },
     "toolchain": {
       "digest": "91124d9d8d310b2a3e4ceca17dbfa8a7f1c6e48e14ef1369f317e8f02193d6a9",
@@ -29,8 +29,8 @@
       "files": 52
     },
     "editor": {
-      "digest": "1dda86b20cf768f31fc47c7059aadb7f955d9e8787a7c808d7456d8238947503",
-      "effective_digest": "d7e39faa06468be6f08fad11a7779320b39b78a0ac53249458f63be70f175987",
+      "digest": "d152480830c1830ad45d84a7a183403526bb273b9c334f653b7962900b134d08",
+      "effective_digest": "e6d39223d76c62043304cede3eb8e592359094a3d78a9d1fe200de3567ccacc3",
       "files": 28
     },
     "library": {
