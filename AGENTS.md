@@ -80,7 +80,7 @@ Use **somente** quando tudo abaixo for verdade:
 Obrigatório mesmo assim:
 
 ```bash
-npm test && npm run gsd:verify      # antes de dizer que acabou
+npm test && npm run typecheck && npm run gsd:verify   # antes de dizer que acabou
 ```
 
 - commit no formato `fix(quick): <descrição>`
@@ -117,12 +117,38 @@ npm test && npm run gsd:verify      # antes de dizer que acabou
 
 ---
 
+## 6.1 Ambiente local (medido em 2026-12-29)
+
+O que realmente funciona neste repositório, com o número de cada comando:
+
+| Comando | O que cobre | Resultado medido | Duração |
+|---------|-------------|------------------|---------|
+| `npm test` | 13 testes de unidade (node:test) | 13/13 verde | ~4 s |
+| `npm run typecheck` | `tsc --noEmit` com ratchet | 131 erros pré-existentes (sem regressão) | ~13 s |
+| `npx tsc --noEmit` | idem, sem ratchet (diagnóstico bruto) | 131 erros em 24 arquivos | ~7 s |
+| `npm run build` | `tsc` + `vite build` (assets) | verde, `dist/` gerado | ~35 s |
+| `cargo check --manifest-path src-tauri/Cargo.toml` | backend Rust | exige WebKitGTK/NDK; no CI é sinal, não bloqueio | — |
+| `npm run gsd:verify` | integridade da governança | 16 ok | <1 s |
+| `npm run ci:divergence` | distância entre trilhas | `behind`/conflito/hotspots | <1 s |
+
+**Instalação de dependências (importante):** `npm ci` falha em alguns ambientes (`Exit handler never called!`,
+bug do npm) e deixa `node_modules` só com diretórios vazios. Alternativa verificada:
+
+```bash
+corepack pnpm@9 install --node-linker=hoisted   # layout plano, compatível com o tsc deste repo
+```
+
+`--node-linker=hoisted` importa: com o layout estrito do pnpm aparecem ~100 erros falsos de
+`Cannot find module` (dependências transitivas não hoisted). **Não versione `pnpm-lock.yaml`** — o lock
+oficial do projeto é o `package-lock.json`.
+
 ## 7. Definition of Done
 
 - [ ] Plano vinculado a `requirements` do `REQUIREMENTS.md`
 - [ ] Teste que falha antes da mudança (ou justificativa registrada de por que é inviável)
 - [ ] `npm test` verde
-- [ ] `npx tsc --noEmit` sem **novos** erros (baseline em `docs/gsd/INSTALACAO.md`/Fase 2)
+- [ ] `npm run typecheck` sem **regressão** (ratchet: baseline de 131 erros em `.github/gsd/typecheck-baseline.json`, medido em 2026-12-29 — ver `.planning/reports/BASELINE.md`)
+- [ ] Se você **reduziu** a dívida de tipos: `node scripts/ci/typecheck-guard.mjs --update` no mesmo commit
 - [ ] `npm run build` verde
 - [ ] `SUMMARY.md` escrito e `STATE.md` atualizado
 - [ ] `npm run gsd:verify` verde

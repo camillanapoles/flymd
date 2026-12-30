@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "typecheck": "node scripts/ci/typecheck-guard.mjs",
+    "typecheck:raw": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "gsd:verify": "node scripts/gsd/verify.mjs",
     "gsd:status": "node scripts/gsd/verify.mjs --status",

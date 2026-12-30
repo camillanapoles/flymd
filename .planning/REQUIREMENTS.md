@@ -9,21 +9,21 @@ Requisitos do milestone atual (v1.5.0). Cada um mapeia para uma fase do `ROADMAP
 
 ### Governança (GOV)
 
-- [ ] **GOV-09**: O mesmo contrato de processo vale nas **duas trilhas** (`main` e `fork/android`), com planejamento separado por trilha e autoridade de escopo na `main`
-- [ ] **GOV-01**: Toda atividade no repositório segue o laço GSD (Discutir → Planejar → Executar → Verificar → Entregar) registrado em `.planning/`
-- [ ] **GOV-02**: `AGENTS.md` na raiz define as regras obrigatórias e é lido por qualquer agente (Claude Code, Codex, Cursor, Copilot, Arena)
-- [ ] **GOV-03**: Existe um verificador executável (`npm run gsd:verify`) que falha quando os artefatos de planejamento estão inconsistentes
-- [ ] **GOV-04**: Existe uma via rápida documentada para correções pequenas, sem perder o registro retroativo em `STATE.md`/`todos/`
-- [ ] **GOV-05**: `.planning/STATE.md` é atualizado ao fim de cada atividade, com posição, decisões e bloqueios
-- [ ] **GOV-06**: O CI é montado em blocos reutilizáveis e só executa o que mudou, decidido por SHA256 dos insumos
-- [ ] **GOV-07**: Resultado verde de uma task é cacheado por SHA256 dos insumos e reaproveitado (reuso comprovado, sem reexecução)
-- [ ] **GOV-08**: Existe monitor contínuo de PRs (dashboard, recuperação de falhas) e merge automático opt-in, mantendo o ciclo GSD visível
+- [x] **GOV-09**: O mesmo contrato de processo vale nas **duas trilhas** (`main` e `fork/android`), com planejamento separado por trilha e autoridade de escopo na `main`
+- [x] **GOV-01**: Toda atividade no repositório segue o laço GSD (Discutir → Planejar → Executar → Verificar → Entregar) registrado em `.planning/`
+- [x] **GOV-02**: `AGENTS.md` na raiz define as regras obrigatórias e é lido por qualquer agente (Claude Code, Codex, Cursor, Copilot, Arena)
+- [x] **GOV-03**: Existe um verificador executável (`npm run gsd:verify`) que falha quando os artefatos de planejamento estão inconsistentes
+- [x] **GOV-04**: Existe uma via rápida documentada para correções pequenas, sem perder o registro retroativo em `STATE.md`/`todos/`
+- [x] **GOV-05**: `.planning/STATE.md` é atualizado ao fim de cada atividade, com posição, decisões e bloqueios
+- [x] **GOV-06**: O CI é montado em blocos reutilizáveis e só executa o que mudou, decidido por SHA256 dos insumos
+- [x] **GOV-07**: Resultado verde de uma task é cacheado por SHA256 dos insumos e reaproveitado (reuso comprovado, sem reexecução)
+- [x] **GOV-08**: Existe monitor contínuo de PRs (dashboard, recuperação de falhas) e merge automático opt-in, mantendo o ciclo GSD visível
 
 ### Baseline técnico (BASE)
 
-- [ ] **BASE-01**: `.planning/codebase/` descreve stack, arquitetura, estrutura, convenções, testes, integrações e riscos do código atual
-- [ ] **BASE-02**: `npm test` e `npm run build` são pré-requisitos verdes antes de qualquer `Execute` de fase
-- [ ] **BASE-03**: Riscos priorizados (arquivos monólito, ausência de testes em áreas críticas) registrados em `CONCERNS.md`
+- [x] **BASE-01**: `.planning/codebase/` descreve stack, arquitetura, estrutura, convenções, testes, integrações e riscos do código atual
+- [x] **BASE-02**: `npm test` e `npm run build` são pré-requisitos verdes antes de qualquer `Execute` de fase
+- [x] **BASE-03**: Riscos priorizados (arquivos monólito, ausência de testes em áreas críticas) registrados em `CONCERNS.md`
 
 ### Núcleo (CORE)
 
@@ -41,7 +41,7 @@ Requisitos do milestone atual (v1.5.0). Cada um mapeia para uma fase do `ROADMAP
 
 - [ ] **TOOL-01**: Versão de Node/npm declarada em `engines` e alinhada entre CI e desenvolvimento
 - [ ] **TOOL-02**: Build Android documentado e reproduzível a partir de `BUILD_ANDROID.md`
-- [ ] **TOOL-04**: A divergência entre as trilhas é medida por número (`scripts/ci/divergence.mjs` + `divergence.yml`) e vira issue quando estoura o limite
+- [x] **TOOL-04**: A divergência entre as trilhas é medida por número (`scripts/ci/divergence.mjs` + `divergence.yml`) e vira issue quando estoura o limite
 - [ ] **TOOL-03**: Divergência de licença (`package.json` NC vs. badge GPL-3.0 no README) resolvida
 
 ## v2 Requirements
@@ -67,17 +67,17 @@ Adiado, fora do milestone atual.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| GOV-01 | Phase 1 | Pending |
-| GOV-02 | Phase 1 | Pending |
-| GOV-03 | Phase 1 | Pending |
-| GOV-04 | Phase 1 | Pending |
-| GOV-05 | Phase 1 | Pending |
-| GOV-06 | Phase 1.1 | Pending |
-| GOV-07 | Phase 1.1 | Pending |
-| GOV-08 | Phase 1.1 | Pending |
-| BASE-01 | Phase 1 | Pending |
-| BASE-02 | Phase 2 | Pending |
-| BASE-03 | Phase 2 | Pending |
+| GOV-01 | Phase 1 | Complete |
+| GOV-02 | Phase 1 | Complete |
+| GOV-03 | Phase 1 | Complete |
+| GOV-04 | Phase 1 | Complete |
+| GOV-05 | Phase 1 | Complete |
+| GOV-06 | Phase 1.1 | Complete |
+| GOV-07 | Phase 1.1 | Complete |
+| GOV-08 | Phase 1.1 | Complete |
+| BASE-01 | Phase 1 | Complete |
+| BASE-02 | Phase 2 | Complete |
+| BASE-03 | Phase 2 | Complete |
 | CORE-01 | Phase 3 | Pending |
 | CORE-02 | Phase 3 | Pending |
 | CORE-03 | Phase 3 | Pending |
