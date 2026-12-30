@@ -78,7 +78,10 @@ Plans:
   1. `npm test` e `npm run build` passam a partir de um clone limpo, com a versão de Node documentada
   2. Cada comando de verificação (test, build, typecheck de fato, build Tauri) está listado em `AGENTS.md` com o que cobre
   3. Os riscos de `CONCERNS.md` estão priorizados e cada um aponta para uma fase ou um todo
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [x] 02-01: baseline medido (teste/build/typecheck com duração), ratchet de tipos bloqueante e comandos no DoD
 
 ### Phase 3: Desmonte incremental do `src/main.ts`
 **Goal**: Reduzir o arquivo de ~478 KB a um orquestrador, extraindo um domínio por plano, sem mudança observável de comportamento.
@@ -128,7 +131,7 @@ Inserções urgentes entram como fase decimal (ex.: 3.1) sem renumerar o restant
 | 1. Fundação de governança GSD | 4/4 | Complete | 2026-12-29 |
 | 1.1. Automação do PR (INSERTED) | 1/1 | Complete | 2026-12-29 |
 | 1.2. Handoff da governança para a trilha Android (INSERTED) | 1/1 | Complete | 2026-12-29 |
-| 2. Baseline verde | 0/TBD | Not started | - |
+| 2. Baseline verde | 1/1 | Complete | 2026-12-29 |
 | 3. Desmonte incremental do main.ts | 0/TBD | Not started | - |
 | 4. Rede de testes dos modos e exportadores | 0/TBD | Not started | - |
 | 5. Toolchain e higiene | 0/TBD | Not started | - |

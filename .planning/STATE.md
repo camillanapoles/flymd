@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: planning
 progress:
   total_phases: 7
-  completed_phases: 3
-  total_plans: 6
-  completed_plans: 6
-  percent: 43
+  completed_phases: 4
+  total_plans: 7
+  completed_plans: 7
+  percent: 57
 ---
 
 # Project State
@@ -20,12 +20,12 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 ## Current Position
 
-Phase: 1.2 of 7 (Handoff da governança para a trilha Android — INSERTED)
+Phase: 2 of 7 (Baseline verde)
 Plan: 1 of 1 in current phase
-Status: Phase complete — próxima é Phase 2 (Baseline verde)
-Last activity: 2026-12-29 — governança portada para `fork/android` (patch validado) + medição de divergência entre trilhas
+Status: Phase complete — próxima é Phase 3 (Desmonte incremental do main.ts)
+Last activity: 2026-12-29 — baseline medido e travado: 13 testes verdes, build 35 s, 131 erros de tipo sob ratchet bloqueante
 
-Progress: [████░░░░░░] 43%
+Progress: [█████░░░░░] 57%
 
 ## Performance Metrics
 
@@ -41,6 +41,7 @@ Progress: [████░░░░░░] 43%
 | 1 | 4 | ~60 min | ~15 min |
 | 1.1 | 1 | ~40 min | ~40 min |
 | 1.2 | 1 | ~45 min | ~45 min |
+| 2 | 1 | ~50 min | ~50 min |
 
 **Recent Trend:**
 - Last 5 plans: 4 concluídos (bootstrap único)
@@ -52,6 +53,9 @@ Progress: [████░░░░░░] 43%
 
 - [Phase 1.1]: CI decide por **conteúdo** (SHA256 por bloco), não por caminho nem por commit: task só roda se o insumo mudou; resultado verde é cacheado pela própria chave de insumo e reaproveitado.
 - [Phase 1.1]: `typecheck` e `rust` entram como **não bloqueantes** (`policy.json`), porque o repositório não tem baseline verde desses dois; passam a bloquear quando a Fase 2 fechar.
+- [Phase 2]: `npm ci` **não** é confiável em todos os ambientes (bug `Exit handler never called!`, deixa `node_modules` vazio). O caminho documentado passa a ser `corepack pnpm@9 install --node-linker=hoisted` — e o linker *hoisted* é obrigatório (o estrito gera ~106 erros falsos de módulo).
+- [Phase 2]: `typecheck` virou **ratchet bloqueante**: 131 erros pré-existentes em `.github/gsd/typecheck-baseline.json`; qualquer aumento reprova o PR, redução exige `--update` no mesmo commit. Zero erros é meta da Fase 3, não pré-requisito dela.
+- [Phase 2]: 72 dos 131 erros estão em `src/main.ts`; 15 são `TS2304` (nomes inexistentes: `closers`, `isEditMode`, `getEditor`) e 21 são `TS18047` (possivelmente `null`) — insumo direto do desmonte da Fase 3.
 - [Phase 1.2]: **duas trilhas, um processo, dois planejamentos** — `main` manda no escopo/funcionalidade; `fork/android` manda na entrega Android (build, APK, mobile). A governança é compartilhada e sincronizada; `.planning/{PROJECT,REQUIREMENTS,ROADMAP,STATE,phases}` é por trilha.
 - [Phase 1.2]: a trilha Android recebe a governança como **commit aplicável** (`.planning/handoff/fork-android/gsd-port.patch`), validado por `git apply --check` + árvore idêntica + `verify.mjs` verde — não por cópia manual.
 - [Phase 1.2]: divergência entre trilhas entra no CI por número (`divergence.mjs`, limites em `policy.json` → `lanes`: behind ≤ 50, conflito ≤ 60 arquivos, `src/main.ts` ≤ 100 linhas). Hoje: **behind 367, conflito 57, `src/main.ts` 8.714 linhas** — dois limites já violados, o que é a dívida real a pagar na trilha Android.

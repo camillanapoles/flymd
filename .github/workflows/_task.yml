@@ -104,7 +104,7 @@ jobs:
           case "${{ inputs.task }}" in
             governance) node scripts/gsd/verify.mjs ;;
             test)       npm test ;;
-            typecheck)  npx tsc --noEmit ;;
+            typecheck)  node scripts/ci/typecheck-guard.mjs ;;
             build)      npm run build ;;
             rust)       cargo check --manifest-path src-tauri/Cargo.toml ;;
             *) echo "task desconhecida: ${{ inputs.task }}" >&2; exit 2 ;;

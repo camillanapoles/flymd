@@ -13,9 +13,9 @@
       "blocking": true
     },
     "typecheck": {
-      "command": "npx tsc --noEmit",
-      "blocking": false,
-      "why": "baseline de erros pré-existentes no repositório; passa a bloquear quando a Fase 2 (Baseline verde) fechar"
+      "command": "node scripts/ci/typecheck-guard.mjs",
+      "blocking": true,
+      "why": "ratchet: bloqueia qualquer AUMENTO em relação a 131 erros pré-existentes (.github/gsd/typecheck-baseline.json); a dívida só pode descer"
     },
     "build": {
       "command": "npm run build",
