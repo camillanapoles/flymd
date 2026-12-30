@@ -4,9 +4,9 @@ status: planning
 progress:
   total_phases: 7
   completed_phases: 4
-  total_plans: 7
-  completed_plans: 7
-  percent: 57
+  total_plans: 8
+  completed_plans: 8
+  percent: 60
 ---
 
 # Project State
@@ -20,12 +20,12 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 ## Current Position
 
-Phase: 2 of 7 (Baseline verde)
+Phase: 3 of 7 (Desmonte incremental do main.ts) — plano 03-01 concluído
 Plan: 1 of 1 in current phase
-Status: Phase complete — próxima é Phase 3 (Desmonte incremental do main.ts)
-Last activity: 2026-12-29 — baseline medido e travado: 13 testes verdes, build 35 s, 131 erros de tipo sob ratchet bloqueante
+Status: Phase 3 em andamento (1/TBD planos) — próximo é 03-02 (referências órfãs)
+Last activity: 2026-12-29 — fase 3.1: 139 linhas de código morto removidas do renderMermaidSvg; erros de tipo 131 → 120
 
-Progress: [█████░░░░░] 57%
+Progress: [██████░░░░] 60%
 
 ## Performance Metrics
 
@@ -42,6 +42,7 @@ Progress: [█████░░░░░] 57%
 | 1.1 | 1 | ~40 min | ~40 min |
 | 1.2 | 1 | ~45 min | ~45 min |
 | 2 | 1 | ~50 min | ~50 min |
+| 3 | 1 | ~20 min | ~20 min |
 
 **Recent Trend:**
 - Last 5 plans: 4 concluídos (bootstrap único)
@@ -53,6 +54,8 @@ Progress: [█████░░░░░] 57%
 
 - [Phase 1.1]: CI decide por **conteúdo** (SHA256 por bloco), não por caminho nem por commit: task só roda se o insumo mudou; resultado verde é cacheado pela própria chave de insumo e reaproveitado.
 - [Phase 1.1]: `typecheck` e `rust` entram como **não bloqueantes** (`policy.json`), porque o repositório não tem baseline verde desses dois; passam a bloquear quando a Fase 2 fechar.
+- [Phase 3]: incremento só entra se o efeito for **demonstrável como nulo** (função nunca chamada, nome inexistente) **ou** vier com teste — porque não existe teste de UI para segurar regressão no `main.ts`.
+- [Phase 3]: a dívida de tipo é tratada por **sítio**, com `tsc` como rede: cada remoção/correção regrava o baseline no mesmo commit (131 → 120 no primeiro incremento).
 - [Phase 2]: `npm ci` **não** é confiável em todos os ambientes (bug `Exit handler never called!`, deixa `node_modules` vazio). O caminho documentado passa a ser `corepack pnpm@9 install --node-linker=hoisted` — e o linker *hoisted* é obrigatório (o estrito gera ~106 erros falsos de módulo).
 - [Phase 2]: `typecheck` virou **ratchet bloqueante**: 131 erros pré-existentes em `.github/gsd/typecheck-baseline.json`; qualquer aumento reprova o PR, redução exige `--update` no mesmo commit. Zero erros é meta da Fase 3, não pré-requisito dela.
 - [Phase 2]: 72 dos 131 erros estão em `src/main.ts`; 15 são `TS2304` (nomes inexistentes: `closers`, `isEditMode`, `getEditor`) e 21 são `TS18047` (possivelmente `null`) — insumo direto do desmonte da Fase 3.
