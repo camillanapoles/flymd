@@ -30,7 +30,8 @@
         "CLAUDE.md",
         "docs/gsd/**",
         "scripts/gsd/**",
-        ".github/gsd/**"
+        ".github/gsd/**",
+        "skills/**"
       ],
       "depends_on": [],
       "tasks": [

@@ -132,6 +132,6 @@ Inserções urgentes entram como fase decimal (ex.: 3.1) sem renumerar o restant
 | 1.1. Automação do PR (INSERTED) | 1/1 | Complete | 2026-12-29 |
 | 1.2. Handoff da governança para a trilha Android (INSERTED) | 1/1 | Complete | 2026-12-29 |
 | 2. Baseline verde | 1/1 | Complete | 2026-12-29 |
-| 3. Desmonte incremental do main.ts | 1/TBD | In progress | - |
+| 3. Desmonte incremental do main.ts | 2/TBD | In progress | - |
 | 4. Rede de testes dos modos e exportadores | 0/TBD | Not started | - |
 | 5. Toolchain e higiene | 0/TBD | Not started | - |
