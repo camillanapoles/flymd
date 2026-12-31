@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * GSD · Bootstrap do ambiente do agente (idempotente).
+ *
+ * Garante que uma sessão nova — máquina limpa, sandbox recriado, colega clonando — tenha:
+ *   1. o motor do GSD (`@opengsd/gsd-core`) instalado em `.claude/` (local) e opcionalmente global;
+ *   2. as skills vendorizadas de `skills/` copiadas para `.claude/skills/` (o diretório que o runtime lê);
+ *   3. os dados de ambiente conferidos contra `.github/gsd/environment.json`.
+ *
+ * Nada é instalado às cegas: `--check` só reporta, `--install` age, e os arquivos de skill são
+ * comparados por hash com o registro (drift aparece como ERRO, não como surpresa).
+ *
+ * Uso:
+ *   node scripts/gsd/bootstrap-env.mjs --check     # relatório (exit 1 se faltar algo crítico)
+ *   node scripts/gsd/bootstrap-env.mjs --install    # instala o que falta (idempotente)
+ *   node scripts/gsd/bootstrap-env.mjs --update     # regrava hashes/versões no environment.json
+ *   node scripts/gsd/bootstrap-env.mjs --install --global   # também instala o motor no nível do usuário
+ * Sem dependências externas: Node puro + `npx` quando pedido.
+ */
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, cpSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+
+const argv = new Set(process.argv.slice(2))
+const CHECK = argv.has('--check') || argv.size === 0
+const INSTALL = argv.has('--install')
+const UPDATE = argv.has('--update')
+const GLOBAL = argv.has('--global')
+
+const REG_PATH = '.github/gsd/environment.json'
+const registry = JSON.parse(readFileSync(REG_PATH, 'utf8'))
+
+const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16)
+const run = (cmd, args, opts = {}) =>
+  execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts })
+
+// Em CI o motor e as cópias instaladas não existem por definição (.claude/ é gitignored e o runner
+// não instala skills). O que CI pode — e deve — verificar é o VENDOR no repositório e o registro.
+const CI = !!(process.env.CI || process.env.GITHUB_ACTIONS)
+
+const results = []
+const ok = (id, msg) => results.push({ level: 'ok', id, msg })
+const info = (id, msg) => results.push({ level: 'info', id, msg })
+const warn = (id, msg) => results.push({ level: 'warn', id, msg })
+const fail = (id, msg) => results.push({ level: 'fail', id, msg })
+
+// ───────────────────────────────────────────── 1. motor GSD
+const motorDir = registry.agent_motor.target_dir
+const motorVersionFile = join(motorDir, 'VERSION')
+const motorLocal = existsSync(motorVersionFile)
+const motorVersion = motorLocal ? readFileSync(motorVersionFile, 'utf8').trim() : null
+const motorGlobal = existsSync(join(homedir(), '.claude/gsd-core/VERSION'))
+
+if (CI) {
+  info('E1', 'motor GSD não é verificado em CI (instalação por sessão)')
+  info('E2', 'motor GSD global não é verificado em CI')
+} else if (motorLocal) {
+  if (motorVersion === registry.agent_motor.version) ok('E1', `motor GSD local ${motorVersion}`)
+  else warn('E1', `motor GSD local ${motorVersion} ≠ registro ${registry.agent_motor.version} (atualize o registro ou o motor)`)
+} else {
+  fail('E1', 'motor GSD ausente em .claude/gsd-core — rode: node scripts/gsd/bootstrap-env.mjs --install')
+}
+if (!CI) {
+  if (motorGlobal) ok('E2', 'motor GSD global instalado')
+  else warn('E2', 'motor GSD global ausente (só o local está ativo)')
+}
+
+// ───────────────────────────────────────────── 2. skills vendorizadas
+const skillReport = []
+for (const skill of registry.skills ?? []) {
+  const vendor = skill.vendor_dir
+  const dest = skill.install_to
+  const files = skill.files ?? []
+  const missingVendor = files.filter((f) => !existsSync(join(vendor, f)))
+  if (missingVendor.length) {
+    fail('E3', `${skill.name}: vendor ausente em ${vendor} (${missingVendor.join(', ')})`)
+    continue
+  }
+  const destMissing = files.filter((f) => !existsSync(join(dest, f)))
+  if (destMissing.length) {
+    // Em CI a cópia instalada não existe (gitignored): o que importa é o vendor estar íntegro.
+    if (CI) info('E3', `${skill.name}: vendor presente (cópia instalada não é verificada em CI)`)
+    else warn('E3', `${skill.name}: não instalada em ${dest} — rode --install`)
+  } else {
+    const drift = files.filter((f) => sha(join(vendor, f)) !== sha(join(dest, f)))
+    if (drift.length) warn('E3', `${skill.name}: instalada, mas ${drift.join(', ')} difere do vendor (rode --install para sincronizar)`)
+    else ok('E3', `${skill.name}: instalada e idêntica ao vendor`)
+  }
+  skillReport.push({ name: skill.name, vendor, dest, files })
+}
+
+// ───────────────────────────────────────────── 3. toolchain
+try {
+  const nodeV = process.version.replace(/^v/, '')
+  const major = Number(nodeV.split('.')[0])
+  if (major >= 20) ok('E5', `Node ${nodeV}`)
+  else fail('E5', `Node ${nodeV} < 20 (mínimo do projeto)`)
+} catch {
+  warn('E5', 'não consegui ler a versão do Node')
+}
+(existsSync('node_modules') ? ok : warn)(
+  'E6',
+  existsSync('node_modules')
+    ? 'dependências presentes (node_modules)'
+    : 'dependências ausentes — instale antes de testar/buildar (ver docs/gsd/AMBIENTE.md)',
+)
+
+// ───────────────────────────────────────────── ações
+if (INSTALL) {
+  if (!motorLocal || GLOBAL) {
+    console.log('[bootstrap] instalando motor GSD...')
+    try {
+      run('npx', ['-y', '@opengsd/gsd-core@latest', '--claude', '--local'])
+      if (GLOBAL) run('npx', ['-y', '@opengsd/gsd-core@latest', '--claude', '--global'])
+    } catch (err) {
+      console.error(`[bootstrap] falha ao instalar o motor: ${String(err.stderr ?? err.message).slice(0, 300)}`)
+    }
+  }
+  for (const s of skillReport) {
+    mkdirSync(s.dest, { recursive: true })
+    cpSync(s.vendor, s.dest, { recursive: true })
+    console.log(`[bootstrap] skill ${s.name} → ${s.dest}`)
+  }
+  console.log('[bootstrap] concluído. Rode --check para confirmar.')
+  process.exit(0)
+}
+
+if (UPDATE) {
+  const motorNow = existsSync(motorVersionFile) ? readFileSync(motorVersionFile, 'utf8').trim() : registry.agent_motor.version
+  registry.agent_motor.version = motorNow
+  registry.updated_at = new Date().toISOString().slice(0, 10)
+  for (const skill of registry.skills ?? []) {
+    skill.hashes = Object.fromEntries((skill.files ?? []).map((f) => [f, sha(join(skill.vendor_dir, f))]))
+  }
+  writeFileSync(REG_PATH, `${JSON.stringify(registry, null, 2)}\n`)
+  console.log(`[bootstrap] registro atualizado: ${REG_PATH}`)
+  process.exit(0)
+}
+
+// ───────────────────────────────────────────── relatório
+const icon = { ok: '✅', warn: '⚠️', fail: '❌', info: 'ℹ️' }
+for (const r of results) console.log(`  ${icon[r.level]} ${r.id} ${r.msg}`)
+const fails = results.filter((r) => r.level === 'fail').length
+const warns = results.filter((r) => r.level === 'warn').length
+console.log('')
+console.log(`  ${fails} falha(s) · ${warns} aviso(s) · ${results.filter((r) => r.level === 'ok').length} ok`)
+if (fails) console.log('  próximo passo: node scripts/gsd/bootstrap-env.mjs --install')
+if (CHECK && fails) process.exit(1)

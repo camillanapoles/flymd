@@ -43,3 +43,9 @@ node scripts/ci/blocks.mjs --plan     # o que o CI vai executar neste diff
 ```
 
 O motor (`.claude/`) **não** é versionado: é reinstalável e específico de máquina.
+
+## Ambiente e skills
+
+O ambiente do agente (motor GSD + skills vendorizadas) tem documento e registro próprios:
+[`AMBIENTE.md`](AMBIENTE.md) e `.github/gsd/environment.json`. Verificação:
+`node scripts/gsd/bootstrap-env.mjs --check` (incluso no `npm run gsd:verify`).

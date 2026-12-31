@@ -235,6 +235,11 @@ const _katexHtmlCache = new Map<string, string>()
 const KATEX_HTML_CACHE_MAX = 1500
 const KATEX_HTML_CACHE_MAX_LATEX_LEN = 512
 let _renderPreviewSeq = 0
+// Ordem global de plugins por id (usada por getPluginOrder). O mapa é populado pelo host de plugins;
+// aqui apenas garantimos o símbolo — antes ele era `undefined` e a consulta caía sempre no catch.
+const _extGlobalOrder: Record<string, number> = {}
+// Marcador "já ajustei o caret neste render" (resetado a cada renderPreview).
+let _nudgedCaretForThisRender = false
 const DEBUG_RENDER = false
 
 // 大文档渲染期间，任何“后台工作”（KaTeX、索引等）都不该抢 UI。
@@ -3540,6 +3545,7 @@ type RenderPreviewOptions = {
 
 // 渲染预览（带安全消毒）
 async function renderPreview(opts?: RenderPreviewOptions) {
+  _nudgedCaretForThisRender = false
   const seq = ++_renderPreviewSeq
   try { if (DEBUG_RENDER) console.log('=== 开始渲染预览 ===') } catch {}
   // 首次预览开始打点
@@ -3790,8 +3796,7 @@ async function renderPreview(opts?: RenderPreviewOptions) {
       try { renderOutlinePanel() } catch {}
     } catch {}
   } catch {} finally { try { if (seq === _renderPreviewSeq) preview.classList.remove('rendering') } catch {} }
-  // 重新计算所见模式锚点表
-  try { if (wysiwyg) { _wysiwygAnchors = buildAnchors(preview) } } catch {}
+  // (表 de âncoras do modo WYSIWYG removida na Fase 3: `buildAnchors` não existe mais e o valor não era lido)
   // 所见模式下，确保“模拟光标 _”在预览区可见
   // 旧所见模式移除：不再调整模拟光标
   // 外链安全属性
@@ -8498,8 +8503,9 @@ function bindEvents() {
         if (mode === 'preview') { try { void renderPreview() } catch {} } else if (wysiwyg) { try { scheduleWysiwygRender() } catch {} }
       }
 
-      document.addEventListener('beforeinput', (e) => { try { const ev: any = e as any; if (ev?.isComposing || /Composition/i.test(String(ev?.inputType || ''))) return; handleBeforeInput(e as any) } catch {} }, true)
-      document.addEventListener('input', (e) => { try { const ev: any = e as any; if (ev?.isComposing || /Composition/i.test(String(ev?.inputType || ''))) return; handleInput(e as any) } catch {} }, true)
+      // (listeners beforeinput/input removidos na Fase 3: chamavam `handleBeforeInput`/`handleInput`, que não
+      //  existem neste escopo desde que o auto-completar de símbolos foi para src/imePatch.ts — o catch
+      //  engolia o ReferenceError, então eram no-ops. O caminho vivo é o imePatch via plugin/postMessage.)
       document.addEventListener('keydown', (e) => { try { handleKeydown(e) } catch {} }, true)
       document.addEventListener('keydown', (e) => { try { handleTabIndent(e) } catch {} }, true)
       document.addEventListener('keydown', (e) => {
@@ -9941,7 +9947,7 @@ function bindEvents() {
       _statusRaf = requestAnimationFrame(() => {
         _statusRaf = 0
         try { refreshStatus(_lastStatusEv) } catch {}
-        try { notifySelectionChangeForPlugins() } catch {}
+        // (o host de plugins já notifica a seleção por conta própria; esta chamada nunca resolveu)
         _lastStatusEv = undefined
       })
     }

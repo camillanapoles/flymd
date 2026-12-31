@@ -108,3 +108,15 @@ Use o template .claude/gsd-core/templates/phase-prompt.md e escreva os PLAN.md e
 
 O agente lê os templates instalados e produz os mesmos artefatos. É exatamente o que foi feito no
 bootstrap deste projeto (Fase 1).
+
+## Ambiente e ciclo (2026-12-30)
+
+| Comando | Para quê |
+|---------|----------|
+| `npm run gsd:env` | confere motor + skills instalados (falha se faltar) |
+| `npm run gsd:env:install` | instala/atualiza motor GSD e skills vendorizadas |
+| `npm run gsd:digest` | lista dívidas/pendências priorizadas (impacto × dependência) |
+| `npm run gsd:handoff` | grava `.planning/handoff/HANDOFF.md` **e** abre/atualiza issues (`gsd:debt`) |
+| `node scripts/ci/divergence.mjs` | distância entre `main` e a trilha Android |
+| `node scripts/ci/typecheck-guard.mjs` | ratchet de tipos (falha se o total subir) |
+| `/session-management start\|update\|end\|today` | ciclo de sessão (skill vendorizada em `skills/`) |

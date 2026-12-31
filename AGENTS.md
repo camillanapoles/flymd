@@ -156,6 +156,21 @@ oficial do projeto é o `package-lock.json`.
 
 ---
 
+## 8.1 Injeção contínua do padrão GSD (obrigatório em toda atividade)
+
+O processo não depende de alguém lembrar. Três pontos de injeção, todos com comando:
+
+| Momento | Ação obrigatória | Comando / artefato |
+|---------|------------------|--------------------|
+| **Abrir sessão/atividade** | ler a posição real e as dívidas priorizadas (não o que você lembra) | `node scripts/gsd/bootstrap-env.mjs --check` · `.planning/STATE.md` · `.planning/handoff/HANDOFF.md` |
+| **Durante** | decisão tomada é decisão registrada — no mesmo commit | `.planning/STATE.md` → `Decisions` |
+| **Fechar ciclo** | coletar dívidas/pendências, priorizar por impacto × dependência, gravar handoff e abrir issue para o que sobrou | `node scripts/gsd/cycle-digest.mjs --write --issues` |
+| **No PR** | o gate devolve resultado do ciclo + próxima ação priorizada (nada de "confira os checks") | comentário fixo do `pr-gate.yml` |
+| **Semanal** | dívida sem issue não existe: o workflow `cycle-digest.yml` reconcilia handoff ↔ issues | `.github/workflows/cycle-digest.yml` |
+
+Regra dura: **ciclo que termina sem handoff é ciclo incompleto.** O `gsd:verify` reprova `.planning/handoff/HANDOFF.md`
+ausente ou com mais de 7 dias.
+
 ## 8. Automação (o que o CI faz por você)
 
 O pipeline é montado em blocos reutilizáveis e nunca roda tudo: ele olha o **SHA256 dos insumos**.

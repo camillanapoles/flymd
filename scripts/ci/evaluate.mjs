@@ -12,6 +12,7 @@
  *   exit 0 = liberado · exit 1 = bloqueado
  */
 
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
@@ -158,6 +159,29 @@ if (CYCLE_PATH && existsSync(CYCLE_PATH)) {
     lines.push('</details>')
     lines.push('')
   }
+}
+
+// ── injeção do ciclo: resultado + próxima ação priorizada (impacto × dependência)
+try {
+  const digest = execFileSync('node', ['scripts/gsd/cycle-digest.mjs', '--md', '--limit', '4'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  })
+  const bloco = digest
+    .split('\n')
+    .filter((l) => !/^# Handoff/.test(l))
+    .join('\n')
+    .trim()
+  if (bloco) {
+    lines.push('<details><summary>Próximas ações (prioridade = impacto × dependência)</summary>')
+    lines.push('')
+    lines.push(bloco.split('\n').map((l) => (l.startsWith('#') ? `**${l.replace(/^#+\s*/, '')}**` : l)).join('\n'))
+    lines.push('')
+    lines.push('</details>')
+    lines.push('')
+  }
+} catch {
+  /* digest é enriquecimento: nunca derruba o gate */
 }
 
 lines.push('---')

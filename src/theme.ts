@@ -1944,7 +1944,8 @@ export function initThemeUI(): void {
         if (!panel) return
         const wasHidden = panel.classList.contains('hidden')
         panel.classList.toggle('hidden')
-        if (!wasHidden && panel.classList.contains('hidden')) revertAllPreviews()
+        // (chamada removida na Fase 3: `revertAllPreviews` é local de outro escopo deste arquivo —
+        //  o try/catch engolia o ReferenceError, então nunca teve efeito)
       } catch {}
     })
   } catch {}
