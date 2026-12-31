@@ -36,8 +36,13 @@ const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('he
 const run = (cmd, args, opts = {}) =>
   execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts })
 
+// Em CI o motor e as cópias instaladas não existem por definição (.claude/ é gitignored e o runner
+// não instala skills). O que CI pode — e deve — verificar é o VENDOR no repositório e o registro.
+const CI = !!(process.env.CI || process.env.GITHUB_ACTIONS)
+
 const results = []
 const ok = (id, msg) => results.push({ level: 'ok', id, msg })
+const info = (id, msg) => results.push({ level: 'info', id, msg })
 const warn = (id, msg) => results.push({ level: 'warn', id, msg })
 const fail = (id, msg) => results.push({ level: 'fail', id, msg })
 
@@ -48,14 +53,19 @@ const motorLocal = existsSync(motorVersionFile)
 const motorVersion = motorLocal ? readFileSync(motorVersionFile, 'utf8').trim() : null
 const motorGlobal = existsSync(join(homedir(), '.claude/gsd-core/VERSION'))
 
-if (motorLocal) {
+if (CI) {
+  info('E1', 'motor GSD não é verificado em CI (instalação por sessão)')
+  info('E2', 'motor GSD global não é verificado em CI')
+} else if (motorLocal) {
   if (motorVersion === registry.agent_motor.version) ok('E1', `motor GSD local ${motorVersion}`)
   else warn('E1', `motor GSD local ${motorVersion} ≠ registro ${registry.agent_motor.version} (atualize o registro ou o motor)`)
 } else {
   fail('E1', 'motor GSD ausente em .claude/gsd-core — rode: node scripts/gsd/bootstrap-env.mjs --install')
 }
-if (motorGlobal) ok('E2', 'motor GSD global instalado')
-else warn('E2', 'motor GSD global ausente (só o local está ativo)')
+if (!CI) {
+  if (motorGlobal) ok('E2', 'motor GSD global instalado')
+  else warn('E2', 'motor GSD global ausente (só o local está ativo)')
+}
 
 // ───────────────────────────────────────────── 2. skills vendorizadas
 const skillReport = []
@@ -70,7 +80,9 @@ for (const skill of registry.skills ?? []) {
   }
   const destMissing = files.filter((f) => !existsSync(join(dest, f)))
   if (destMissing.length) {
-    warn('E3', `${skill.name}: não instalada em ${dest} — rode --install`)
+    // Em CI a cópia instalada não existe (gitignored): o que importa é o vendor estar íntegro.
+    if (CI) info('E3', `${skill.name}: vendor presente (cópia instalada não é verificada em CI)`)
+    else warn('E3', `${skill.name}: não instalada em ${dest} — rode --install`)
   } else {
     const drift = files.filter((f) => sha(join(vendor, f)) !== sha(join(dest, f)))
     if (drift.length) warn('E3', `${skill.name}: instalada, mas ${drift.join(', ')} difere do vendor (rode --install para sincronizar)`)
@@ -128,7 +140,7 @@ if (UPDATE) {
 }
 
 // ───────────────────────────────────────────── relatório
-const icon = { ok: '✅', warn: '⚠️', fail: '❌' }
+const icon = { ok: '✅', warn: '⚠️', fail: '❌', info: 'ℹ️' }
 for (const r of results) console.log(`  ${icon[r.level]} ${r.id} ${r.msg}`)
 const fails = results.filter((r) => r.level === 'fail').length
 const warns = results.filter((r) => r.level === 'warn').length
