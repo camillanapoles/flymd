@@ -1,0 +1,74 @@
+# GSD · Fechamento de ciclo
+#
+# Toda dívida/pendência vira item priorizado e, se sobrevive ao ciclo, vira issue.
+# Dívida sem issue é dívida esquecida — foi assim que a trilha Android ficou 11 meses parada.
+#
+# Dispara: fechamento de PR (merge) e diariamente. Também pode ser rodado à mão.
+name: GSD · Fechamento de ciclo
+
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: '43 6 * * *' # diário, 06:43 UTC (após o monitor de divergência)
+  workflow_dispatch:
+    inputs:
+      issues:
+        description: 'Abrir/atualizar issues do digest'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: gsd-cycle-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Buscar refs das trilhas
+        run: |
+          git fetch --no-tags origin \
+            +refs/heads/main:refs/remotes/origin/main \
+            +refs/heads/fork/android:refs/remotes/origin/fork/android || true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Coletar e priorizar (handoff)
+        run: node scripts/gsd/cycle-digest.mjs --write
+
+      - name: Publicar dívidas priorizadas como issues
+        if: github.event_name != 'pull_request' || inputs.issues != false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/gsd/cycle-digest.mjs --issues
+
+      - name: Resumo do ciclo no job
+        run: node scripts/gsd/cycle-digest.mjs --md --limit 5 >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit do handoff
+        run: |
+          if git diff --quiet -- .planning/handoff/HANDOFF.md; then
+            echo "handoff sem mudanças"
+            exit 0
+          fi
+          git config user.name "gsd-bot"
+          git config user.email "gsd-bot@users.noreply.github.com"
+          git add .planning/handoff/HANDOFF.md
+          git commit -m "chore(gsd): handoff do ciclo $(date -u +%Y-%m-%d)"
+          git push || echo "::warning::não consegui empurrar o handoff (branch protegido?)"

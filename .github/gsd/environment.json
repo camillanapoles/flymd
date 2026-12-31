@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "_doc": "Registro do ambiente do agente: o que precisa estar instalado para o processo GSD funcionar, de onde vem e como reinstalar. Verificado por scripts/gsd/bootstrap-env.mjs --check e por npm run gsd:verify. Atualize com `node scripts/gsd/bootstrap-env.mjs --update`.",
+  "updated_at": "2026-12-31",
+  "tooling": {
+    "node": {
+      "required": ">=20",
+      "measured": "22.22.3",
+      "note": "CI Android herdado usa Node 20; desktop usa 22"
+    },
+    "package_manager": {
+      "official": "npm (package-lock.json)",
+      "fallback": "corepack pnpm@9 install --node-linker=hoisted",
+      "why_fallback": "npm ci falha em alguns ambientes com 'Exit handler never called!' e deixa node_modules vazio; o linker hoisted evita ~106 erros falsos de module resolution"
+    }
+  },
+  "agent_motor": {
+    "name": "@opengsd/gsd-core",
+    "version": "1.26.0",
+    "install": "npx -y @opengsd/gsd-core@latest --claude --local && npx -y @opengsd/gsd-core@latest --claude --global",
+    "target_dir": ".claude/gsd-core",
+    "versioned": false,
+    "why_not_versioned": ".claude/ é gitignored; o motor é reinstalável e o contrato do processo vive em AGENTS.md + docs/gsd/"
+  },
+  "skills": [
+    {
+      "name": "session-management",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/session-management",
+      "install_to": ".claude/skills/session-management",
+      "files": [
+        "SKILL.md",
+        "README.md"
+      ],
+      "commands": [
+        "start",
+        "end",
+        "update",
+        "today"
+      ],
+      "why": "fechamento de ciclo com handoff, dívidas e continuidade entre sessões — base do scripts/gsd/cycle-digest.mjs",
+      "adapted": "nosso digest usa .planning/ (STATE/CONCERNS/todos/ROADMAP) como fonte de estado, em vez de state/*.md",
+      "hashes": {
+        "SKILL.md": "17344bc13957620c",
+        "README.md": "ccfc82a57f62f5ab"
+      }
+    }
+  ],
+  "verification": {
+    "governance": "npm run gsd:verify",
+    "environment": "node scripts/gsd/bootstrap-env.mjs --check",
+    "tests": "npm test",
+    "types": "npm run typecheck",
+    "build": "npm run build",
+    "cycle_digest": "node scripts/gsd/cycle-digest.mjs --write"
+  }
+}

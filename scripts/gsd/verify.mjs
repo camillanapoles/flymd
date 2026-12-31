@@ -323,6 +323,36 @@ function checkEngine() {
   }
 }
 
+// ---------------------------------------------------------------- ambiente + handoff do ciclo
+function checkEnvironmentAndHandoff() {
+  // E7: o registro de ambiente precisa estar coerente com o que está instalado
+  if (has('.github/gsd/environment.json') && has('scripts/gsd/bootstrap-env.mjs')) {
+    try {
+      execFileSync('node', ['scripts/gsd/bootstrap-env.mjs', '--check'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+      pass('E7', 'Ambiente do agente coerente (motor + skills instalados)')
+    } catch (err) {
+      const out = String(err.stdout ?? '')
+      const missing = out.split('\n').filter((l) => l.includes('❌')).map((l) => l.trim()).slice(0, 3)
+      fail('E7', 'Ambiente do agente incompleto', missing.join(' | ') || 'ver scripts/gsd/bootstrap-env.mjs',
+        'rode: node scripts/gsd/bootstrap-env.mjs --install (ver docs/gsd/AMBIENTE.md)')
+    }
+  } else {
+    warn('E7', 'Registro de ambiente ausente', '.github/gsd/environment.json',
+      'sem ele a próxima sessão não sabe o que reinstalar — ver docs/gsd/AMBIENTE.md')
+  }
+
+  // H1: o handoff do ciclo tem de existir e ser recente (ciclo sem handoff é ciclo incompleto)
+  const handoff = '.planning/handoff/HANDOFF.md'
+  if (!has(handoff)) {
+    fail('H1', 'Handoff do ciclo ausente', handoff,
+      'rode: node scripts/gsd/cycle-digest.mjs --write (ver AGENTS.md §8.1)')
+  } else {
+    const days = Math.floor((Date.now() - statSync(join(ROOT, handoff)).mtimeMs) / 86400000)
+    if (days > 7) warn('H1', `Handoff do ciclo com ${days} dias`, handoff, 'rode o digest para atualizar')
+    else pass('H1', `Handoff do ciclo em dia (${days}d)`)
+  }
+}
+
 // ---------------------------------------------------------------- automação (blocos SHA256)
 function checkAutomation() {
   const missing = AUTOMATION_FILES.filter((f) => !has(f))
@@ -414,6 +444,7 @@ const { phases } = checkRoadmap()
 checkPhaseGates(phases)
 checkGovernanceDocs()
 checkAutomation()
+checkEnvironmentAndHandoff()
 checkEngine()
 checkDrift()
 
