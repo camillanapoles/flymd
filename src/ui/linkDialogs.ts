@@ -35,9 +35,9 @@ export async function openRenameDialog(stem: string, ext: string): Promise<strin
         onCancel()
       }
       function cleanup() {
-        overlay.classList.add('hidden')
+        overlay!.classList.add('hidden')
         try {
-          form.removeEventListener('submit', onSubmit)
+          form!.removeEventListener('submit', onSubmit)
           btnCancel?.removeEventListener('click', onCancel)
           btnClose?.removeEventListener('click', onCancel)
           document.removeEventListener('keydown', onKeyDown, true)
@@ -94,10 +94,10 @@ export async function openLinkDialog(
 
     function onSubmit(e: Event) {
       e.preventDefault()
-      const label = (inputText.value || '').trim() || '链接文本'
-      const url = (inputUrl.value || '').trim()
+      const label = (inputText!.value || '').trim() || '链接文本'
+      const url = (inputUrl!.value || '').trim()
       if (!url) {
-        inputUrl.focus()
+        inputUrl!.focus()
         return
       }
       linkDialogResolver && linkDialogResolver({ label, url })

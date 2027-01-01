@@ -68,8 +68,10 @@ function observeMathOnce(el: Element, onVisible: () => void) {
   try {
     const IO: any = (globalThis as any).IntersectionObserver
     if (typeof IO !== 'function') { onVisible(); return }
-    if (!_mathIO) {
-      _mathIO = new IO((entries: any[]) => {
+    // `_mathIO` é `let` de módulo: o TS não estreita depois do `if`, então usamos um alias local
+    let io: IntersectionObserver | null = _mathIO
+    if (!io) {
+      io = new IO((entries: any[]) => {
         for (const ent of entries || []) {
           try {
             if (!ent || !ent.isIntersecting) continue
@@ -82,9 +84,11 @@ function observeMathOnce(el: Element, onVisible: () => void) {
           } catch {}
         }
       }, { root: null, rootMargin: '800px 0px', threshold: 0 })
+      _mathIO = io
     }
     _mathIOHandlers.set(el, onVisible)
-    _mathIO.observe(el)
+    if (!io) { _mathIOHandlers.delete(el); onVisible(); return }
+    io.observe(el)
   } catch {
     onVisible()
   }

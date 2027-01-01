@@ -5719,7 +5719,7 @@ function renderOutlinePanel() {
     // 应用折叠：根据被折叠的 id 隐藏其后代
     function applyCollapse() {
       try {
-        const nodes = Array.from(outline.querySelectorAll('.ol-item')) as HTMLDivElement[]
+        const nodes = Array.from(outline!.querySelectorAll('.ol-item')) as HTMLDivElement[]
         // 先全部显示
         nodes.forEach(n => n.classList.remove('hidden'))
         // 逐个处理折叠项
@@ -10194,21 +10194,6 @@ function bindEvents() {
       // 占位符 + 异步上传，不阻塞编辑（已拆分到 core/imageUpload）
       await _imageUploader.startAsyncUploadFromFile(file, fname)
       return
-      // 若启用图床上传，优先尝试上传，成功则直接插入外链并返回
-      try {
-        const upCfg = await getUploaderConfig()
-        if (upCfg) {
-          const pub = await uploadImageToCloud(file, fname, file.type || 'application/octet-stream', upCfg)
-          insertAtCursor(`![${fname}](${pub.publicUrl})`)
-          if (mode === 'preview') await renderPreview(); else if (wysiwyg) scheduleWysiwygRender()
-          else if (wysiwyg) scheduleWysiwygRender()
-          return
-        }
-      } catch (e) {
-        console.warn('直连上传失败，改用本地保存/内联', e)
-      }
-
-      await _imageUploader.startAsyncUploadFromFile(file, fname)
     } catch (err) {
       showError('处理粘贴图片失败', err)
     }

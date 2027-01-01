@@ -22,8 +22,8 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 Phase: 3 of 7 (Desmonte incremental do main.ts) — planos 03-01 e 03-02 concluídos
 Plan: 1 of 1 in current phase
-Status: Phase 3 em andamento (3/TBD) — 03-03 feito (types 110→100); próximo é 03-04 (TS18047, 21 erros)
-Last activity: 2027-01-01 — 03-03 executado: TDZ do host de plugins eliminado por ordenação explícita; types 110→100 (baseline ratchetada)
+Status: Phase 3 em andamento (4/TBD) — 03-03 e 03-04 feitos (types 110→77); próximo é TS7016 (imports sem tipos)
+Last activity: 2027-01-01 — 03-04 executado: TS18047 zerado (21→0) + 15 linhas mortas removidas; types 110→77
 
 Progress: [██████░░░░] 60%
 
@@ -57,6 +57,7 @@ Progress: [██████░░░░] 60%
 - [Hooks 2027-01-01]: ciclo fechado nas duas pontas — `npm run gsd:pr` (pré-PR, gera handoff) e `npm run gsd:post-pr` (pós-merge: sincroniza main, refaz handoff, **roda a abertura**), cada um com git hook (`pre-push`, `post-merge`).
 - [Hooks 2027-01-01]: `gsd:env` virou runner declarativo de hooks; agora inclui `memory` (handoff fresco vs. código + relatório do APK reprodutível + `codebase/` + `ROADMAP` + `todos/`) e existe o hook de pré-PR `npm run gsd:pr` (+ `.git/hooks/pre-push`) que **gera o handoff consumido pela abertura**.
 - [Execução 2027-01-01]: `ANDROID-APK.md` reescrito com `R1…R13` — cada afirmação cita o comando que a reproduz, e `repro-check.mjs` cobra isso no hook e no `verify` (E9).
+- [Fase 3 / 03-04 2027-01-01]: `TS18047` 21→0 (narrowing perdido em closures/`let` de módulo) e remoção de 15 linhas inalcançáveis depois de `return` em `main.ts`; types 110→77 acumulado.
 - [Fase 3 / 03-03 2027-01-01]: o IIFE de boot referenciava o host de plugins antes da desestruturação do fim do módulo (funcionava só pela microtask do `await`, escondido por `catch {}`); virou `initExtensionsPanelHost()` + `await` explícito e o catch agora loga. Types 110→100.
 - [Execução 2027-01-01]: decisão T1 do WebDAV **executada** — regras puras extraídas (`src/extensions/webdavPlanRules.ts`), guarda anti-perda implementada (listagem vazia + manifesto cheio ⇒ aborta) e 13 testes de caracterização; caminho de perda documentado antes de ser fechado.
 - [Execução 2027-01-01]: risco residual registrado em `CONCERNS.md` #20 — listagem **parcial** ainda pode apagar omitidos; mitigação (heurística de proporção) fica para o próximo ciclo, sem evidência de campo ainda.
