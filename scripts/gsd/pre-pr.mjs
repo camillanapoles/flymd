@@ -56,11 +56,32 @@ if (sujoCodigo.length && CHECK_ONLY) {
 try {
   git(['fetch', '--no-tags', 'origin'])
 } catch {}
+// referência de comparação: upstream configurado > origin/<branch> > origin/main
+const upstream = (() => {
+  try {
+    return git(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'])
+  } catch {
+    return null
+  }
+})()
+const temRef = (ref) => {
+  try {
+    git(['rev-parse', '--verify', '--quiet', ref])
+    return true
+  } catch {
+    return false
+  }
+}
+const base = upstream ?? (br && temRef(`origin/${br}`) ? `origin/${br}` : 'origin/main')
 let ahead = 0
-try {
-  ahead = Number(git(['rev-list', '--count', '@{u}..HEAD']))
-} catch {
-  ahead = 0
+if (temRef(base)) {
+  try {
+    ahead = Number(git(['rev-list', '--count', `${base}..HEAD`]))
+  } catch {
+    ahead = 0
+  }
+} else {
+  ahead = Number(git(['rev-list', '--count', 'HEAD']))
 }
 add('commits', CHECK_ONLY ? true : ahead > 0, ahead > 0 ? `${ahead} commit(s) à frente do remoto` : 'nada para submeter ainda', 'git add -A && git commit')
 
