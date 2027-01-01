@@ -203,6 +203,14 @@ import { CONFIG_BACKUP_FILE_EXT, formatBackupTimestamp } from './core/configBack
 import { pluginNotice } from './core/pluginNotice'
 import { shouldSanitizePreview } from './core/sanitize'
 import { isLikelyLocalPath } from './core/pathUtils'
+import {
+  decodePreviewHrefPath,
+  fileUrlToPreviewPath,
+  isPreviewHashLink,
+  normalizePreviewAnchorText,
+  normalizePreviewFsPath,
+  stripPreviewHrefSuffix,
+} from './core/previewLinks'
 import { normalizePathForCompare, samePathLoose } from './core/pathCompare'
 // 应用版本号（用于窗口标题/关于弹窗）
 
@@ -1607,94 +1615,10 @@ const filenameLabel = document.getElementById('filename') as HTMLDivElement
 const PREVIEW_LOCAL_DOC_EXT_RE = /\.(md|markdown|txt|pdf)$/i
 let _previewLinkEventsBound = false
 
-function decodePreviewHrefPath(input: string): string {
-  try { return decodeURIComponent(input) } catch {}
-  try { return decodeURI(input) } catch {}
-  return input
-}
-
-function stripPreviewHrefSuffix(input: string): string {
-  const q = input.indexOf('?')
-  const h = input.indexOf('#')
-  let end = input.length
-  if (q >= 0) end = Math.min(end, q)
-  if (h >= 0) end = Math.min(end, h)
-  return input.slice(0, end)
-}
-
-function normalizePreviewFsPath(input: string): string {
-  const preferBackslash = !!(currentFilePath && currentFilePath.includes('\\'))
-  let raw = String(input || '').trim()
-  if (!raw) return ''
-  raw = raw.replace(/\\/g, '/')
-
-  let prefix = ''
-  if (/^[A-Za-z]:\//.test(raw)) {
-    prefix = raw.slice(0, 2)
-    raw = raw.slice(2)
-  } else if (raw.startsWith('//')) {
-    const parts = raw.slice(2).split('/').filter(Boolean)
-    if (parts.length >= 2) {
-      prefix = `//${parts[0]}/${parts[1]}`
-      raw = parts.slice(2).join('/')
-    } else {
-      prefix = '//'
-      raw = parts.join('/')
-    }
-  } else if (raw.startsWith('/')) {
-    prefix = '/'
-    raw = raw.slice(1)
-  }
-
-  const out: string[] = []
-  for (const part of raw.split('/')) {
-    if (!part || part === '.') continue
-    if (part === '..') {
-      if (out.length > 0 && out[out.length - 1] !== '..') out.pop()
-      else if (!prefix) out.push('..')
-      continue
-    }
-    out.push(part)
-  }
-
-  let result = ''
-  if (prefix === '/') {
-    result = '/' + out.join('/')
-  } else if (prefix === '//') {
-    result = '//' + out.join('/')
-  } else if (prefix.startsWith('//')) {
-    result = out.length > 0 ? `${prefix}/${out.join('/')}` : prefix
-  } else if (prefix) {
-    result = out.length > 0 ? `${prefix}/${out.join('/')}` : `${prefix}/`
-  } else {
-    result = out.join('/')
-  }
-
-  if (preferBackslash && (/^[A-Za-z]:/.test(result) || result.startsWith('//'))) {
-    return result.replace(/\//g, '\\')
-  }
-  return result
-}
-
-function fileUrlToPreviewPath(input: string): string | null {
-  try {
-    const url = new URL(input)
-    if (url.protocol !== 'file:') return null
-    let pathname = decodePreviewHrefPath(url.pathname || '')
-    if (/^\/[A-Za-z]:\//.test(pathname)) pathname = pathname.slice(1)
-    if (url.host) pathname = `//${url.host}${pathname}`
-    return normalizePreviewFsPath(pathname)
-  } catch {
-    return null
-  }
-}
-
-function normalizePreviewAnchorText(input: string): string {
-  try { return decodeURIComponent(String(input || '')) } catch { return String(input || '') }
-}
-
-function isPreviewHashLink(href: string): boolean {
-  return /^#[^#\s]+/.test(String(href || '').trim())
+// 预览链接的纯函数住在 src/core/previewLinks.ts（有 tests/preview-links.test.mjs）。
+// Windows 上路径比较沿用反斜杠，所以这里把「当前文档是不是 Windows 路径」作为参数传下去。
+function previewPrefersBackslash(): boolean {
+  return !!(currentFilePath && currentFilePath.includes('\\'))
 }
 
 function findPreviewAnchorTarget(hashHref: string): HTMLElement | null {
@@ -1739,10 +1663,10 @@ function resolvePreviewLocalDocPath(href: string): string | null {
   if (!PREVIEW_LOCAL_DOC_EXT_RE.test(decodedHref)) return null
 
   if (/^file:/i.test(decodedHref)) {
-    return fileUrlToPreviewPath(decodedHref)
+    return fileUrlToPreviewPath(decodedHref, previewPrefersBackslash())
   }
   if (/^[A-Za-z]:[\\/]/.test(decodedHref) || /^\\\\/.test(decodedHref)) {
-    return normalizePreviewFsPath(decodedHref)
+    return normalizePreviewFsPath(decodedHref, previewPrefersBackslash())
   }
   if (/^[A-Za-z][A-Za-z\d+.-]*:/.test(decodedHref)) {
     return null
@@ -1752,13 +1676,13 @@ function resolvePreviewLocalDocPath(href: string): string | null {
   }
   if (decodedHref.startsWith('/')) {
     if (currentFilePath && currentFilePath.includes('\\')) return null
-    return normalizePreviewFsPath(decodedHref)
+    return normalizePreviewFsPath(decodedHref, previewPrefersBackslash())
   }
   if (!currentFilePath) return null
 
   const baseDir = currentFilePath.replace(/[\\/][^\\/]*$/, '')
   const sep = baseDir.includes('\\') ? '\\' : '/'
-  return normalizePreviewFsPath(`${baseDir}${sep}${decodedHref}`)
+  return normalizePreviewFsPath(`${baseDir}${sep}${decodedHref}`, previewPrefersBackslash())
 }
 
 async function openPreviewLocalDoc(filePath: string, openInNewTab: boolean): Promise<void> {

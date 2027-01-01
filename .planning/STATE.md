@@ -21,9 +21,9 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 3 of 7 (Desmonte incremental do main.ts) — subtrilha de tipos **encerrada** (03-03…03-10)
-Plan: 1 of 1 in current phase
-Status: Phase 3 em andamento (10/TBD) — types **110→0**, baseline 0/0; próximo é a Fase 4 antecipada (rede de testes dos alvos de extração), depois 3.11
-Last activity: 2027-01-01 — 03-10 executado: 7→0, duplicação de `isLikelyLocalPath` removida e contrato de módulo do split preview blindado + 7 testes (39/39)
+Plan: 04-01 concluído (Fase 4 aberta)
+Status: Fase 3 (tipos) **encerrada** em 0/0; Fase 4 em andamento — 4.1 feito (links do preview), próximos 4.2 (caminho do documento) → 4.3 (fumaça dos exportadores); 3.11 (extração) só depois
+Last activity: 2027-01-01 — 04-01 executado: 6 funções dos links do preview extraídas para `core/previewLinks.ts`, `main.ts` 11.251→11.175, 8 testes de caracterização (47/47)
 
 Progress: [██████░░░░] 60%
 
@@ -57,6 +57,7 @@ Progress: [██████░░░░] 60%
 - [Hooks 2027-01-01]: ciclo fechado nas duas pontas — `npm run gsd:pr` (pré-PR, gera handoff) e `npm run gsd:post-pr` (pós-merge: sincroniza main, refaz handoff, **roda a abertura**), cada um com git hook (`pre-push`, `post-merge`).
 - [Hooks 2027-01-01]: `gsd:env` virou runner declarativo de hooks; agora inclui `memory` (handoff fresco vs. código + relatório do APK reprodutível + `codebase/` + `ROADMAP` + `todos/`) e existe o hook de pré-PR `npm run gsd:pr` (+ `.git/hooks/pre-push`) que **gera o handoff consumido pela abertura**.
 - [Execução 2027-01-01]: `ANDROID-APK.md` reescrito com `R1…R13` — cada afirmação cita o comando que a reproduz, e `repro-check.mjs` cobra isso no hook e no `verify` (E9).
+- [Fase 4 / 04-01 2027-01-01]: primeiro alvo extraído **com** rede — links do preview em `src/core/previewLinks.ts`; a dependência escondida (`currentFilePath` lido por dentro do `normalizePreviewFsPath`, herdada pelo `fileUrlToPreviewPath`) virou parâmetro explícito `preferBackslash`. Teste caracteriza, não "melhora": `isPreviewHashLink` é prefixo (`#a#b` passa) e isso está travado + registrado como Nit.
 - [Fase 3 / 03-10 2027-01-01]: `tsc --noEmit` = **0** (7→0). Dois achados estruturais: `isLikelyLocalPath` existia **duas vezes** (cópia solta em `main.ts` + a canônica em `core/pathUtils.ts`) e `sourcePreviewSplit.ts` não era módulo (`TS2306`) apesar de ser carregado por efeito colateral — o `catch` só fazia `console.warn`, então qualquer falha sumiria com a view dividida calada. Os outros 5 eram ruído de `lib`/overload, resolvidos sem `as any` amplo. Guardas em `tests/typecheck-triage.test.mjs` (falham no código antigo: 4 de 7).
 - [Fase 3 / 03-09 2027-01-01]: `TS2322/1345/2554/7006` zerados (31→7) e **bug real**: `getLibrarySort`/`setLibrarySort` chamados sem o `store` → preferência de ordenação nunca era lida nem gravada; guarda de sítio de chamada falha no código antigo.
 - [Plano 2027-01-01]: decisão `DEC-20270101-f3-tipos-vs-extracao-f4` — subtrilha de tipos encerra em 3.10 (triagem) e a Fase 4 (rede de testes) é antecipada para antes da extração; ROADMAP atualizado.

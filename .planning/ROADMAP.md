@@ -111,8 +111,11 @@ Plans:
   1. Existe teste de regressão cobrindo entrada/saída básica nos três modos, usando o padrão `node --test` + `jsdom` já presente
   2. Exportadores PDF e DOCX têm teste de fumaça verificando estrutura mínima da saída
   3. CI executa `npm test` em pull request e o resultado aparece no PR
-**Plans**: TBD — **antecipada parcialmente** (ver revisão de continuidade em Phase 3): a rede de testes
+**Plans**: em andamento — **antecipada** (decisão `DEC-20270101-f3-tipos-vs-extracao-f4`): a rede de testes
 dos domínios a extrair (editor/abas, I/O de arquivo, exportadores) roda **antes** da extração, não depois.
+`04-01` feito (links do preview → `src/core/previewLinks.ts`, 8 testes, `main.ts` −76 linhas); próximos
+`04-02` (caminho do documento) e `04-03` (fumaça dos exportadores — fecha o critério 2). `04-CONTEXT.md`
+lista os 5 alvos e a regra de trabalho.
 
 ### Phase 5: Toolchain e higiene
 **Goal**: Eliminar divergências que hoje fazem "funciona na minha máquina" ser uma resposta válida.
