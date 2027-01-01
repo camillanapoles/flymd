@@ -14,7 +14,7 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 
 const args = new Set(process.argv.slice(2))
 const FLAG_STATUS = args.has('--status')
@@ -353,6 +353,25 @@ function checkEnvironmentAndHandoff() {
     } catch {
       warn('E8', 'environment.json ilegível', 'session_start', 'corrija o JSON')
     }
+  }
+
+  // E9: relatórios marcados `repro: required` têm de citar comando para cada afirmação
+  if (has('scripts/gsd/repro-check.mjs')) {
+    const r = spawnSync('node', ['scripts/gsd/repro-check.mjs'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    r.out = `${r.stdout ?? ''}${r.stderr ?? ''}`
+    if (r.status === 0) pass('E9', 'relatórios: toda afirmação tem comando de reprodução')
+    else if (r.status === 2) info('E9', 'nenhum relatório exige reprodutibilidade ainda')
+    else fail('E9', 'relatório com afirmação sem comando', r.out.split('\n').filter((l) => l.includes('❌')).slice(0, 2).join(' '), 'node scripts/gsd/repro-check.mjs')
+  }
+
+  // E10: o ciclo fecha antes do PR (hook declarado + script presente)
+  if (has('.github/gsd/environment.json')) {
+    try {
+      const env = JSON.parse(read('.github/gsd/environment.json'))
+      const pp = env.session_start?.pre_pr
+      if (pp?.cmd && has('scripts/gsd/pre-pr.mjs')) pass('E10', 'hook de pré-submissão de PR declarado (regera o handoff)')
+      else warn('E10', 'sem hook de pré-submissão de PR', 'session_start.pre_pr', 'a abertura da próxima sessão fica sem memória fresca')
+    } catch {}
   }
 
   // H1: o handoff do ciclo tem de existir e ser recente (ciclo sem handoff é ciclo incompleto)

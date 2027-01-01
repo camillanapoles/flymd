@@ -28,7 +28,10 @@
     "tauri:build": "tauri build",
     "pretauri:dev": "node scripts/ensure-icons.cjs",
     "pretauri:build": "node scripts/ensure-icons.cjs",
-    "gsd:env:check": "node scripts/gsd/bootstrap-env.mjs --check"
+    "gsd:env:check": "node scripts/gsd/bootstrap-env.mjs --check",
+    "gsd:pr": "node scripts/gsd/pre-pr.mjs",
+    "gsd:pr:check": "node scripts/gsd/pre-pr.mjs --check",
+    "gsd:repro": "node scripts/gsd/repro-check.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",

@@ -204,8 +204,15 @@ items.sort((a, b) => (a.blocked === b.blocked ? b.score - a.score : a.blocked ? 
 const top = items.slice(0, LIMIT)
 
 // ───────────────────────────────────────────── saída
+const snapshot = {
+  head: (() => { try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore','pipe','ignore'] }).trim() } catch { return null } })(),
+  branch: (() => { try { return execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8', stdio: ['ignore','pipe','ignore'] }).trim() } catch { return null } })(),
+}
 const md = []
 md.push(`# Handoff do ciclo — ${today}`)
+md.push('')
+md.push(`> Snapshot: HEAD \`${snapshot.head ?? 'n/d'}\` · branch \`${snapshot.branch ?? 'n/d'}\` · gerado em ${new Date().toISOString()}`)
+md.push('> Este handoff descreve o código em \`HEAD\` acima. Commit em \`src/\`, \`src-tauri/\`, \`package.json\` ou workflows o invalida — a abertura de sessão cobra (`npm run gsd:env`).')
 md.push('')
 md.push(`Fase atual: **${currentPhase || 'n/d'}** · itens coletados: **${items.length}** · bloqueados: **${items.filter((i) => i.blocked).length}**`)
 md.push('')

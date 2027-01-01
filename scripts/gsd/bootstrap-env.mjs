@@ -115,6 +115,12 @@ const hookInstalled = () => {
     return false
   }
 }
+const prePush = '.git/hooks/pre-push'
+const prePushInstalado = () => existsSync(prePush) && readFileSync(prePush, 'utf8').includes('pre-pr.mjs')
+if (!CI) {
+  if (prePushInstalado()) ok('E4b', 'hook pre-push instalado (fecha o ciclo antes do PR)')
+  else warn('E4b', 'hook pre-push ausente — rode --install (barra push sem handoff fresco)')
+}
 if (CI) info('E4', 'hook de runtime não é verificado em CI')
 else if (hookInstalled()) ok('E4', `hook SessionStart instalado (${settingsPath})`)
 else warn('E4', `hook SessionStart ausente em ${settingsPath} — rode --install (verifica o ambiente a cada sessão)`)
@@ -164,6 +170,26 @@ if (INSTALL) {
     }
   } catch (err) {
     console.warn(`[bootstrap] não consegui registrar o hook de runtime: ${String(err.message).slice(0, 120)}`)
+  }
+
+  // hook pre-push: o ciclo tem de fechar (handoff) antes do PR
+  try {
+    if (!CI) {
+      mkdirSync('.git/hooks', { recursive: true })
+      const prePushPath = '.git/hooks/pre-push'
+      const corpo = '#!/bin/sh\n# GSD: barra push quando o handoff não descreve o código atual.\n# Instalado por scripts/gsd/bootstrap-env.mjs --install.\nexec node scripts/gsd/pre-pr.mjs --pre-push\n'
+      const atual = existsSync(prePushPath) ? readFileSync(prePushPath, 'utf8') : ''
+      if (atual.includes('pre-pr.mjs')) {
+        console.log('[bootstrap] hook pre-push já presente')
+      } else if (atual.trim() && !atual.includes('pre-pr.mjs')) {
+        console.warn(`[bootstrap] ${prePushPath} já existe e não é nosso — preservado (rode: node scripts/gsd/pre-pr.mjs --pre-push manualmente)`)
+      } else {
+        writeFileSync(prePushPath, corpo, { mode: 0o755 })
+        console.log('[bootstrap] hook pre-push → .git/hooks/pre-push')
+      }
+    }
+  } catch (err) {
+    console.warn(`[bootstrap] não consegui instalar o hook pre-push: ${String(err.message).slice(0, 120)}`)
   }
 
   for (const s of skillReport) {
