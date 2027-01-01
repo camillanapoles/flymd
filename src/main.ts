@@ -8151,7 +8151,7 @@ async function refreshLibraryUiAndTree(refreshTree = true) {
 
   if (!refreshTree) return
   try {
-    try { const s = await getLibrarySort(); fileTree.setSort(s) } catch {}
+    try { const s = await getLibrarySort(store); fileTree.setSort(s) } catch {}
     const treeEl = document.getElementById('lib-tree') as HTMLDivElement | null
     if (treeEl && !fileTreeReady) {
       await fileTree.init(treeEl, {
@@ -9410,7 +9410,7 @@ function bindEvents() {
     exists: async (p: string) => { return await exists(p as any) },
     askOverwrite: async (msg: string) => { return await ask(msg) },
     moveFileSafe,
-    setSort: async (mode: LibSortMode) => { await setLibrarySort(mode) },
+    setSort: async (mode: LibSortMode) => { await setLibrarySort(store, mode) },
     applySortToTree: async (mode: LibSortMode) => {
       try { fileTree.setSort(mode) } catch {}
       try { await fileTree.refresh() } catch {}
@@ -9762,7 +9762,7 @@ function bindEvents() {
     let root = await getLibraryRoot()
     if (!root) root = await pickLibraryRoot()
     try { await refreshLibraryUiAndTree(false) } catch {}
-    try { const s = await getLibrarySort(); fileTree.setSort(s) } catch {}
+    try { const s = await getLibrarySort(store); fileTree.setSort(s) } catch {}
     const treeEl = document.getElementById('lib-tree') as HTMLDivElement | null
     if (treeEl && !fileTreeReady) {
       await fileTree.init(treeEl, {
@@ -9947,7 +9947,7 @@ function bindEvents() {
       if (_statusRaf) return
       _statusRaf = requestAnimationFrame(() => {
         _statusRaf = 0
-        try { refreshStatus(_lastStatusEv) } catch {}
+        try { refreshStatus() } catch {} // refreshStatus() não recebe evento
         // (o host de plugins já notifica a seleção por conta própria; esta chamada nunca resolveu)
         _lastStatusEv = undefined
       })
@@ -10522,7 +10522,7 @@ function bindEvents() {
     const chooseBtn = document.getElementById('lib-choose') as HTMLButtonElement | null
     const refreshBtn = document.getElementById('lib-refresh') as HTMLButtonElement | null
     if (chooseBtn) chooseBtn.addEventListener('click', guard(async () => { await showLibraryMenu() }))
-  if (refreshBtn) refreshBtn.addEventListener('click', guard(async () => { try { const s = await getLibrarySort(); fileTree.setSort(s) } catch {} const treeEl = document.getElementById('lib-tree') as HTMLDivElement | null; if (treeEl && !fileTreeReady) { await fileTree.init(treeEl, { getRoot: getLibraryRoot, onOpenFile: async (p: string) => { await openFile2(p) }, onOpenNewFile: async (p: string) => { await openFile2(p); mode='edit'; preview.classList.add('hidden'); try { (editor as HTMLTextAreaElement).focus() } catch {} }, onMoved: async (src: string, dst: string) => { try { if (currentFilePath === src) { currentFilePath = dst as any; refreshTitle() } } catch {} } }); fileTreeReady = true } else if (treeEl) { await fileTree.refresh() } }))
+  if (refreshBtn) refreshBtn.addEventListener('click', guard(async () => { try { const s = await getLibrarySort(store); fileTree.setSort(s) } catch {} const treeEl = document.getElementById('lib-tree') as HTMLDivElement | null; if (treeEl && !fileTreeReady) { await fileTree.init(treeEl, { getRoot: getLibraryRoot, onOpenFile: async (p: string) => { await openFile2(p) }, onOpenNewFile: async (p: string) => { await openFile2(p); mode='edit'; preview.classList.add('hidden'); try { (editor as HTMLTextAreaElement).focus() } catch {} }, onMoved: async (src: string, dst: string) => { try { if (currentFilePath === src) { currentFilePath = dst as any; refreshTitle() } } catch {} } }); fileTreeReady = true } else if (treeEl) { await fileTree.refresh() } }))
   } catch {}
   // 监听 Tauri 文件拖放（用于直接打开 .md/.markdown/.txt 文件）
   ;(async () => {

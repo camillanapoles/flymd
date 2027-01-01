@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { asBlobPart } from '../core/bytes'
 import type { ImgLaUploaderConfig } from './types'
 
 function safeStr(v: any): string {
@@ -111,7 +112,7 @@ export async function uploadImageToImgLa(
     try {
       if (input instanceof Blob) return input
       if (input instanceof ArrayBuffer) return new Blob([new Uint8Array(input)], { type: contentType || 'application/octet-stream' })
-      return new Blob([input], { type: contentType || 'application/octet-stream' })
+      return new Blob([asBlobPart(input)], { type: contentType || 'application/octet-stream' })
     } catch {
       return new Blob([], { type: contentType || 'application/octet-stream' })
     }

@@ -12,6 +12,7 @@ import { uploadImageToCloud } from './upload'
 import { transcodeToWebpIfNeeded } from '../utils/image'
 import { NotificationManager } from '../core/uiNotifications'
 import { parseUploaderConfigForManagement } from './storeConfig'
+import { asBlobPart } from '../core/bytes'
 import { getSharedStore } from '../utils/sharedStore'
 
 async function getStore(): Promise<Store | null> {
@@ -211,7 +212,7 @@ export async function uploadImageFromContextMenu(ctx: ContextMenuContext): Promi
 
     try {
       if (cfg.convertToWebp) {
-        const blob = new Blob([bytes], { type: mime })
+        const blob = new Blob([asBlobPart(bytes)], { type: mime })
         const r = await transcodeToWebpIfNeeded(blob, nameForUpload, cfg.webpQuality ?? 0.85, {
           skipAnimated: true,
         })

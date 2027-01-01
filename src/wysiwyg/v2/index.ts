@@ -30,6 +30,7 @@ import { maybeConvertHtmlTableBlocksToGfm } from './plugins/htmlTable'
 import { guardStrongBoundaryForCommonMark, stripStrongBoundaryGuard } from '../../plugins/strongBoundaryCompat'
 import { remarkMathPlugin, katexOptionsCtx, mathInlineSchema, mathBlockSchema, mathInlineInputRule, mathBlockInputRule } from '@milkdown/plugin-math'
 import { liftListItem, sinkListItem } from 'prosemirror-schema-list'
+import { asBlobPart } from '../../core/bytes'
 import {
   addColumnAfter,
   addColumnBefore,
@@ -424,7 +425,7 @@ function rewriteLocalImagesToAsset() {
             default: return 'application/octet-stream'
           }
         })()
-        const blob = new Blob([bytes], { type: mime })
+        const blob = new Blob([asBlobPart(bytes)], { type: mime })
         const dataUrl = await new Promise<string>((resolve, reject) => {
           try {
             const fr = new FileReader()
@@ -763,13 +764,13 @@ export async function enableWysiwygV2(root: HTMLElement, initialMd: string, onCh
     const ctx = (editor as any).ctx
     const lm = ctx.get(listenerCtx)
     try {
-      lm.docChanged((_ctx) => {
+      lm.docChanged((_ctx: any) => {
         if (_suppressInitialUpdate) return
         // scheduleMermaidRender() // 已由 Milkdown 插件处理
         try { scheduleMathBlockReparse() } catch {}
       })
     } catch {}
-    lm.markdownUpdated((_ctx, markdown) => {
+    lm.markdownUpdated((_ctx: any, markdown: string) => {
       if (_suppressInitialUpdate) return
       // 统一 Windows/UNC/含空格路径的图片写法：在 Markdown 中为目标包上尖括号 <...>
       const md2 = (() => {

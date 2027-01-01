@@ -1286,7 +1286,7 @@ export function createPluginHost(
           try {
             if (disposed) return
             disposed = true
-            const r = unwatch()
+            const r: unknown = unwatch() // `UnwatchFn` é tipado `() => void`, mas pode devolver Promise
             if (r && typeof (r as any).catch === 'function') {
               ;(r as any).catch(() => {})
             }
@@ -1336,7 +1336,7 @@ export function createPluginHost(
           try {
             if (disposed) return
             disposed = true
-            const r = unwatch()
+            const r: unknown = unwatch() // idem: guard de `.catch` só faz sentido com `unknown`
             if (r && typeof (r as any).catch === 'function') {
               ;(r as any).catch(() => {})
             }

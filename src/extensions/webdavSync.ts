@@ -10,6 +10,7 @@ import { appLocalDataDir } from '@tauri-apps/api/path'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { t } from '../i18n'
 import { showConflictDialog, showLocalDeleteDialog, showRemoteDeleteDialog, showUploadMissingRemoteDialog } from '../dialog'
+import { asBufferSource } from '../core/bytes'
 import { getSharedStore } from '../utils/sharedStore'
 
 // 当前同步通知ID（用于更新同一条通知）
@@ -2009,7 +2010,7 @@ async function getCryptoKeyForEncryption(encCfg: EncryptionRuntimeConfig): Promi
     )
     const saltBytes = base64ToBytes(encCfg.salt)
     const cryptoKey = await crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt: saltBytes, iterations: 100_000, hash: 'SHA-256' },
+      { name: 'PBKDF2', salt: asBufferSource(saltBytes), iterations: 100_000, hash: 'SHA-256' },
       keyMaterial,
       { name: 'AES-GCM', length: 256 },
       false,
@@ -2040,7 +2041,7 @@ async function encryptBytesIfEnabled(data: Uint8Array, cfg: WebdavSyncConfig): P
   }
   try {
     const iv = randomBytes(12)
-    const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data)
+    const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: asBufferSource(iv) }, key, asBufferSource(data))
     const ct = new Uint8Array(ctBuf)
     const out = new Uint8Array(ENC_MAGIC_BYTES.length + 1 + iv.length + ct.length)
     out.set(ENC_MAGIC_BYTES, 0)

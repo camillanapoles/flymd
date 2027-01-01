@@ -6,6 +6,7 @@ import { readFile } from '@tauri-apps/plugin-fs'
 import type { Store } from '@tauri-apps/plugin-store'
 import { addToPluginsMenu } from './pluginMenu'
 import { getHttpClient } from './runtime'
+import { asBlobPart } from '../core/bytes'
 import { acquireMic, type MicLease, getActiveMicOwner } from './micManager'
 
 const FEATURE_ID = 'speech-transcribe'
@@ -530,7 +531,7 @@ async function audioBlobToWav16kBlob(blob: Blob): Promise<{ wavBlob: Blob; durat
 
     const pcm16 = resampleTo16kInt16(mono, audioBuf.sampleRate || ASR_SAMPLE_RATE)
     const wav = pcm16ToWavBytes(pcm16, ASR_SAMPLE_RATE)
-    const wavBlob = new Blob([wav], { type: 'audio/wav' })
+    const wavBlob = new Blob([asBlobPart(wav)], { type: 'audio/wav' })
     return { wavBlob, durationSec }
   } finally {
     try { await (ctx as any).close?.() } catch {}
