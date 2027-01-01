@@ -374,6 +374,16 @@ function checkEnvironmentAndHandoff() {
     } catch {}
   }
 
+  // E11: o ciclo fecha depois do merge (hook pós-retorno declarado + script presente)
+  if (has('.github/gsd/environment.json')) {
+    try {
+      const env = JSON.parse(read('.github/gsd/environment.json'))
+      const pp = env.session_start?.post_pr
+      if (pp?.cmd && has('scripts/gsd/post-pr.mjs')) pass('E11', 'hook pós-retorno de PR declarado (sincroniza main e reabre a sessão)')
+      else warn('E11', 'sem hook pós-retorno de PR', 'session_start.post_pr', 'após o merge o handoff fica obsoleto até alguém lembrar')
+    } catch {}
+  }
+
   // H1: o handoff do ciclo tem de existir e ser recente (ciclo sem handoff é ciclo incompleto)
   const handoff = '.planning/handoff/HANDOFF.md'
   if (!has(handoff)) {

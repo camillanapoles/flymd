@@ -31,7 +31,8 @@
     "gsd:env:check": "node scripts/gsd/bootstrap-env.mjs --check",
     "gsd:pr": "node scripts/gsd/pre-pr.mjs",
     "gsd:pr:check": "node scripts/gsd/pre-pr.mjs --check",
-    "gsd:repro": "node scripts/gsd/repro-check.mjs"
+    "gsd:repro": "node scripts/gsd/repro-check.mjs",
+    "gsd:post-pr": "node scripts/gsd/post-pr.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",

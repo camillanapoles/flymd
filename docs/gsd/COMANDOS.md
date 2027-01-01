@@ -117,6 +117,7 @@ bootstrap deste projeto (Fase 1).
 | `npm run gsd:env:check` | só o check de instalação (motor + skills) |
 | `npm run gsd:pr` | **fecha o ciclo antes do PR**: handoff + gates + commit de governança |
 | `npm run gsd:pr:check` | os mesmos gates, sem escrever nada |
+| `npm run gsd:post-pr` | **pós-retorno do PR**: sincroniza main, refaz handoff, roda a abertura |
 | `npm run gsd:repro` | confere se cada afirmação de relatório tem comando de reprodução |
 | `npm run gsd:env:install` | instala/atualiza motor GSD e skills vendorizadas |
 | `npm run gsd:digest` | lista dívidas/pendências priorizadas (impacto × dependência) |
