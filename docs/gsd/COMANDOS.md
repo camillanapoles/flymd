@@ -120,3 +120,12 @@ bootstrap deste projeto (Fase 1).
 | `node scripts/ci/divergence.mjs` | distância entre `main` e a trilha Android |
 | `node scripts/ci/typecheck-guard.mjs` | ratchet de tipos (falha se o total subir) |
 | `/session-management start\|update\|end\|today` | ciclo de sessão (skill vendorizada em `skills/`) |
+
+## Julgamento (2027-01-01)
+
+| Comando | Para quê |
+|---------|----------|
+| `node scripts/gsd/decision.mjs new <slug> --title "..." --tier T1` | abre registro de decisão com rubrica |
+| `node scripts/gsd/decision.mjs check` | valida registros + revisões vencidas |
+| `node scripts/gsd/decision.mjs list --json` | alimenta digest/CI |
+| `/decision-review` · `/code-review` · `/claim-check` · `/ssot-check` | juízes (skills vendorizadas) |

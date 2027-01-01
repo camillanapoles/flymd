@@ -1,4 +1,4 @@
-# Handoff do ciclo — 2026-12-31
+# Handoff do ciclo — 2027-01-01
 
 Fase atual: **3** · itens coletados: **24** · bloqueados: **0**
 
@@ -6,7 +6,7 @@ Fase atual: **3** · itens coletados: **24** · bloqueados: **0**
 
 | # | Ação | Tipo | Prioridade | Score | Depende de | Fonte |
 |---|------|------|-----------|------:|-----------|-------|
-| 1 | Decidir o futuro da trilha Android (APK congelado desde 2026-01-16) | todo | P1 | 112 | — | `.planning/todos/pending/2026-12-29-android-track.md` |
+| 1 | Decidir o futuro da trilha Android (APK congelado desde 2026-01-16) | todo | P1 | 113 | — | `.planning/todos/pending/2026-12-29-android-track.md` |
 | 2 | Cobertura de teste fina (3 arquivos) — mas desde 2026-12-29 o `npm test` roda em todo PR (gate por blocos) e está verde | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
 | 3 | Áreas críticas sem teste: `webdavSync.ts` (149 KB), `pluginHost.ts` (88 KB), `wysiwyg/v2/index.ts` (106 KB), `exporters/pdf.ts` | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
 | 4 | `panic = "abort"` + config de release sensível a performance sem benchmark registrado | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |

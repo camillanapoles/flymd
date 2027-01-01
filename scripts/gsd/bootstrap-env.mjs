@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, cpSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 
 const argv = new Set(process.argv.slice(2))
 const CHECK = argv.has('--check') || argv.size === 0
@@ -33,6 +33,16 @@ const REG_PATH = '.github/gsd/environment.json'
 const registry = JSON.parse(readFileSync(REG_PATH, 'utf8'))
 
 const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16)
+// lista recursiva de arquivos do vendor (a verdade do que precisa ser instalado)
+const walk = (dir, base = dir) => {
+  const out = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...walk(full, base))
+    else out.push(relative(base, full))
+  }
+  return out.sort()
+}
 const run = (cmd, args, opts = {}) =>
   execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts })
 
@@ -72,7 +82,7 @@ const skillReport = []
 for (const skill of registry.skills ?? []) {
   const vendor = skill.vendor_dir
   const dest = skill.install_to
-  const files = skill.files ?? []
+  const files = skill.files?.length ? skill.files : existsSync(vendor) ? walk(vendor) : []
   const missingVendor = files.filter((f) => !existsSync(join(vendor, f)))
   if (missingVendor.length) {
     fail('E3', `${skill.name}: vendor ausente em ${vendor} (${missingVendor.join(', ')})`)
@@ -132,7 +142,9 @@ if (UPDATE) {
   registry.agent_motor.version = motorNow
   registry.updated_at = new Date().toISOString().slice(0, 10)
   for (const skill of registry.skills ?? []) {
-    skill.hashes = Object.fromEntries((skill.files ?? []).map((f) => [f, sha(join(skill.vendor_dir, f))]))
+    if (!existsSync(skill.vendor_dir)) continue
+    skill.files = walk(skill.vendor_dir)
+    skill.hashes = Object.fromEntries(skill.files.map((f) => [f, sha(join(skill.vendor_dir, f))]))
   }
   writeFileSync(REG_PATH, `${JSON.stringify(registry, null, 2)}\n`)
   console.log(`[bootstrap] registro atualizado: ${REG_PATH}`)

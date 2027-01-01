@@ -161,6 +161,21 @@ try {
   /* sem refs locais: ignora */
 }
 
+// 7) decisões registradas: revisão vencida ou ainda sem julgamento
+try {
+  const out = execFileSync('node', ['scripts/gsd/decision.mjs', 'list', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+  const dec = JSON.parse(out)
+  for (const d of dec.items ?? []) {
+    if (d.overdue) {
+      add({ id: `DEC-OVERDUE-${d.id}`, kind: 'decisão', title: `revisar decisão: ${d.title}`, priority: 'p1', area: 'julgamento', created: d.review_by, source: d.file })
+    } else if (d.status === 'open') {
+      add({ id: `DEC-OPEN-${d.id}`, kind: 'decisão', title: `decidir (tier ${d.tier}): ${d.title}`, priority: 'p2', area: 'julgamento', created: d.date, source: d.file })
+    }
+  }
+} catch {
+  /* sem registros: ignora */
+}
+
 // ───────────────────────────────────────────── priorização
 const weight = { p1: 100, p2: 40, p3: 10, high: 100, medium: 40, low: 10 }
 const blockersOf = (it) => {

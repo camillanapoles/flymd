@@ -353,6 +353,24 @@ function checkEnvironmentAndHandoff() {
   }
 }
 
+// ---------------------------------------------------------------- julgamento (decisões)
+function checkDecisions() {
+  if (!has('scripts/gsd/decision.mjs')) {
+    warn('J1', 'Módulo de julgamento ausente', 'scripts/gsd/decision.mjs', 'ver docs/gsd/JULGAMENTO.md')
+    return
+  }
+  try {
+    execFileSync('node', ['scripts/gsd/decision.mjs', 'check'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    const out = execFileSync('node', ['scripts/gsd/decision.mjs', 'list', '--json'], { encoding: 'utf8' })
+    const d = JSON.parse(out)
+    if (d.overdue > 0) warn('J1', `${d.overdue} decisão(ões) com revisão vencida`, '.planning/decisions/', 'rode: node scripts/gsd/decision.mjs check')
+    else pass('J1', `${d.total} decisão(ões) registrada(s), todas válidas e em dia`)
+  } catch (err) {
+    fail('J1', 'Registro de decisão inválido', String(err.stdout ?? '').split('\n').filter(Boolean).slice(0, 2).join(' | '),
+      'cada decisão precisa de frontmatter completo e as 7 seções (docs/gsd/JULGAMENTO.md)')
+  }
+}
+
 // ---------------------------------------------------------------- automação (blocos SHA256)
 function checkAutomation() {
   const missing = AUTOMATION_FILES.filter((f) => !has(f))
@@ -445,6 +463,7 @@ checkPhaseGates(phases)
 checkGovernanceDocs()
 checkAutomation()
 checkEnvironmentAndHandoff()
+checkDecisions()
 checkEngine()
 checkDrift()
 
