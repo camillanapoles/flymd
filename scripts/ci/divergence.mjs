@@ -48,7 +48,14 @@ for (const ref of [lanes.base, lanes.head]) {
   }
 }
 
-const mergeBase = git(['merge-base', lanes.base, lanes.head])
+let mergeBase
+try {
+  mergeBase = git(['merge-base', lanes.base, lanes.head])
+} catch {
+  console.error(`[divergence] sem base comum entre ${lanes.base} e ${lanes.head} (refs ausentes ou históricos não relacionados).`)
+  console.error(`[divergence] rode: git fetch origin +refs/heads/main:refs/remotes/origin/main +refs/heads/fork/android:refs/remotes/origin/fork/android`)
+  process.exit(2)
+}
 const mergeBaseDate = git(['log', '-1', '--format=%cs', mergeBase])
 const aheadBase = Number(git(['rev-list', '--count', `${mergeBase}..${lanes.base}`]))
 const aheadHead = Number(git(['rev-list', '--count', `${mergeBase}..${lanes.head}`]))

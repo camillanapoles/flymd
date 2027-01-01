@@ -11,7 +11,7 @@
     "typecheck:raw": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "gsd:verify": "node scripts/gsd/verify.mjs",
-    "gsd:env": "node scripts/gsd/bootstrap-env.mjs --check",
+    "gsd:env": "node scripts/gsd/session-start.mjs",
     "gsd:env:install": "node scripts/gsd/bootstrap-env.mjs --install",
     "gsd:digest": "node scripts/gsd/cycle-digest.mjs",
     "gsd:handoff": "node scripts/gsd/cycle-digest.mjs --write --issues",
@@ -27,7 +27,8 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "pretauri:dev": "node scripts/ensure-icons.cjs",
-    "pretauri:build": "node scripts/ensure-icons.cjs"
+    "pretauri:build": "node scripts/ensure-icons.cjs",
+    "gsd:env:check": "node scripts/gsd/bootstrap-env.mjs --check"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",

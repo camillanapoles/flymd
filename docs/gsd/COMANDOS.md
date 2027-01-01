@@ -113,7 +113,8 @@ bootstrap deste projeto (Fase 1).
 
 | Comando | Para quê |
 |---------|----------|
-| `npm run gsd:env` | confere motor + skills instalados (falha se faltar) |
+| `npm run gsd:env` | **abertura de sessão**: roda todos os hooks (env, governance, decisions, handoff, divergence, repo) |
+| `npm run gsd:env:check` | só o check de instalação (motor + skills) |
 | `npm run gsd:env:install` | instala/atualiza motor GSD e skills vendorizadas |
 | `npm run gsd:digest` | lista dívidas/pendências priorizadas (impacto × dependência) |
 | `npm run gsd:handoff` | grava `.planning/handoff/HANDOFF.md` **e** abre/atualiza issues (`gsd:debt`) |

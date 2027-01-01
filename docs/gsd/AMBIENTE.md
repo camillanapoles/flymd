@@ -110,7 +110,37 @@ sessão.
 Rodar `--check` no início de cada sessão é barato (<1 s) e evita a pior falha possível: **achar que o
 processo está ativo quando ele não está**.
 
-## 6. O que a governança injeta em cada atividade
+## 6. Hooks de abertura de sessão (`npm run gsd:env`)
+
+`npm run gsd:env` não é "um check": é o **runner dos hooks de abertura**, declarados em
+`.github/gsd/environment.json` → `session_start.hooks`. Adicionar um hook é editar JSON.
+
+| Hook | Verifica | Bloqueante |
+|---|---|---|
+| `env` | motor GSD + 12 skills instalados, Node, dependências, hook de runtime | **sim** |
+| `governance` | artefatos, gates, ambiente e decisões (`verify.mjs`) | **sim** |
+| `decisions` | decisões abertas / revisão vencida (`decision.mjs check`) | não |
+| `handoff` | `.planning/handoff/HANDOFF.md` existe e tem ≤ 7 dias | não |
+| `divergence` | distância `main` × `fork/android` (faz fetch/unshallow quando falta ref) | não |
+| `repo` | branch atual, worktree limpo, commits não enviados | não |
+
+Saída: `0 falha bloqueante` libera a sessão; hook bloqueante falhando retorna exit 1 e diz o comando de
+correção. `--quiet` (usado pelo runtime) imprime **uma linha**; `--json` serve ao tooling;
+`--only=env,decisions` roda um subconjunto.
+
+### Hook automático no runtime
+
+`npm run gsd:env:install` grava o hook em `.claude/settings.json`:
+
+```json
+{ "hooks": { "SessionStart": [ { "hooks": [ { "type": "command",
+  "command": "node scripts/gsd/session-start.mjs --quiet" } ] } ] } }
+```
+
+Como `.claude/` é gitignored, o registro versionado é o `environment.json` (`session_start.runtime_hook`)
++ o instalador — a próxima sessão reconstrói o hook sozinha.
+
+## 7. O que a governança injeta em cada atividade
 
 Ver `AGENTS.md` §8.1. Resumo: ao **começar**, leia `STATE.md` + `HANDOFF.md`; ao **fechar**, rode o digest,
 grave o handoff e abra issue para o que ficou; no **PR**, o gate publica o resultado do ciclo com a
