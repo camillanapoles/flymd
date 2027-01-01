@@ -22,8 +22,8 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 Phase: 3 of 7 (Desmonte incremental do main.ts) — planos 03-01 e 03-02 concluídos
 Plan: 1 of 1 in current phase
-Status: Phase 3 em andamento (2/TBD) — próximo é 03-03 (TDZ das funções de plugin)
-Last activity: 2027-01-01 — 12 skills vendorizadas, doutrina de julgamento (tiers/rubrica) no AGENTS.md e primeira decisão T1 registrada
+Status: Phase 3 em andamento (2/TBD) — WebDAV mitigado; próximo é 03-03 (TDZ das funções de plugin)
+Last activity: 2027-01-01 — decisão T1 executada: guarda anti-perda no WebDAV + 13 testes (testes 25/25, types 110 sem regressão)
 
 Progress: [██████░░░░] 60%
 
@@ -54,6 +54,8 @@ Progress: [██████░░░░] 60%
 
 - [Phase 1.1]: CI decide por **conteúdo** (SHA256 por bloco), não por caminho nem por commit: task só roda se o insumo mudou; resultado verde é cacheado pela própria chave de insumo e reaproveitado.
 - [Phase 1.1]: `typecheck` e `rust` entram como **não bloqueantes** (`policy.json`), porque o repositório não tem baseline verde desses dois; passam a bloquear quando a Fase 2 fechar.
+- [Execução 2027-01-01]: decisão T1 do WebDAV **executada** — regras puras extraídas (`src/extensions/webdavPlanRules.ts`), guarda anti-perda implementada (listagem vazia + manifesto cheio ⇒ aborta) e 13 testes de caracterização; caminho de perda documentado antes de ser fechado.
+- [Execução 2027-01-01]: risco residual registrado em `CONCERNS.md` #20 — listagem **parcial** ainda pode apagar omitidos; mitigação (heurística de proporção) fica para o próximo ciclo, sem evidência de campo ainda.
 - [Julgamento 2027-01-01]: dúvida real se resolve **por escrito** e com juiz: tiers T0/T1/T2, rubrica ponderada, contra-argumento obrigatório e gatilho de revisão (`docs/gsd/JULGAMENTO.md`). Registro em `.planning/decisions/`, validado no `verify` (J1) e reentrando no digest como P1 quando a revisão vence.
 - [Julgamento 2027-01-01]: 12 skills de `conorbronsdon/agent-skills` vendorizadas (decisão, avaliação, revisão, saúde, ssot, reconcile, recover); as de domínio de conteúdo ficaram de fora por não servirem ao processo — política registrada no `environment.json`.
 - [Julgamento 2027-01-01]: decisão T1 registrada — **WebDAV (P1, risco de dados) antes da dívida de tipos**, com primeiro passo sendo *teste de caracterização* timeboxed; se a guarda se mostrar correta, volta para 03-03 no mesmo ciclo (`.planning/decisions/2027-01-01-webdav-p1-vs-typecheck.md`).

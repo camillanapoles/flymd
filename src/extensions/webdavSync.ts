@@ -2,6 +2,7 @@
 // - F5 手动同步；启动时同步；关闭前异步触发同步（不阻塞）
 // - 仅按最后修改时间比较；新者覆盖旧者；不做合并
 
+import { decideLocalMissingRule, isSuspiciousEmptyRemote } from './webdavPlanRules'
 import type { Store } from '@tauri-apps/plugin-store'
 import { getActiveLibraryRoot, getActiveLibraryId, getActiveLibraryName } from '../utils/library'
 import { readDir, stat, readFile, writeFile, mkdir, exists, open as openFileHandle, BaseDirectory, remove } from '@tauri-apps/plugin-fs'
@@ -2327,6 +2328,20 @@ export async function syncNow(reason: SyncReason): Promise<{ uploaded: number; d
     // 清除定时器
     clearTimeout(connectionHintTimer)
 
+    // 防误删：远端能列出但结果为空，而上一次同步有文件记录 —— 这更像是根目录/权限/命名空间问题，
+    // 而不是"用户在另一台设备上删光了所有文件"。继续同步会把本地文件全部判为 delete-local。
+    if (isSuspiciousEmptyRemote({
+      remoteFiles: remoteIdx.size,
+      lastManifestFiles: Object.keys(lastMeta.files || {}).length,
+      strategy: cfg.localDeleteStrategy,
+    })) {
+      const msg = '扫描结果为空，但上次同步记录中有文件：已中止本轮同步，避免误删本地文件（请检查根目录与权限后重试）'
+      await syncLog('[empty-remote-guard] ' + msg)
+      updateStatus('远程为空但存在历史记录，已中止同步以避免误删')
+      clearStatus(4000)
+      return { uploaded: 0, downloaded: 0, skipped: true }
+    }
+
     const plan: { type: 'upload' | 'download' | 'delete' | 'conflict' | 'move-remote' | 'local-deleted' | 'delete-local' | 'remote-deleted-ask'; rel: string; oldRel?: string; reason?: string }[] = []
 
     // 添加对比阶段提示
@@ -2502,39 +2517,26 @@ export async function syncNow(reason: SyncReason): Promise<{ uploaded: number; d
       }
 
       // 情况1：本地有，远程无
+      // 决策抽到 webdavPlanRules（有测试），这里只保留日志与计划的落地。
       if (local && !remote) {
-        if (last) {
-          // 上次同步过，现在远程没有了
-          // 检查本地文件是否已修改（通过哈希比对）
-          const localHash = local.hash || ''
-          const lastHash = last.hash || ''
-          const localUnchanged = localHash === lastHash
+        const decision = decideLocalMissingRule({
+          hasLast: Boolean(last),
+          strategy: cfg.localDeleteStrategy,
+          localHash: local.hash,
+          lastHash: last?.hash,
+        })
 
-          // 根据localDeleteStrategy配置处理
-          const strategy = cfg.localDeleteStrategy || 'auto'
-
-          if (strategy === 'keep') {
-            // 策略：始终保留本地文件
-            await syncLog('[keep-local] ' + k + ' 远程未找到，根据策略保留本地文件')
-          } else if (strategy === 'ask') {
-            // 策略：询问用户
-            await syncLog('[detect] ' + k + ' 远程未找到，将询问用户如何处理')
-            plan.push({ type: 'remote-deleted-ask', rel: k, reason: 'remote-deleted' } as any)
-          } else {
-            // 策略：auto（默认）
-            if (localUnchanged) {
-              // 本地未改变，远程删除了 → 安全删除本地文件
-              // 这种情况包括：1) 其他设备删除了文件  2) 其他设备移动了文件（MOVE操作会删除旧路径）
-              await syncLog('[infer-remote-deleted] ' + k + ' 远程已删除且本地未修改，将删除本地文件')
-              plan.push({ type: 'delete-local', rel: k, reason: 'remote-deleted' })
-            } else {
-              // 本地已改变，远程删除了 → 可能是冲突，为安全起见保留本地文件
-              await syncLog('[warn] ' + k + ' 远程未找到但本地已修改，为了安全不删除本地文件')
-              // 可以考虑上传本地修改，但这里保守处理，只记录警告
-            }
-          }
+        if (decision === 'keep') {
+          await syncLog('[keep-local] ' + k + ' 远程未找到，根据策略保留本地文件')
+        } else if (decision === 'ask') {
+          await syncLog('[detect] ' + k + ' 远程未找到，将询问用户如何处理')
+          plan.push({ type: 'remote-deleted-ask', rel: k, reason: 'remote-deleted' } as any)
+        } else if (decision === 'delete-local') {
+          await syncLog('[infer-remote-deleted] ' + k + ' 远程已删除且本地未修改，将删除本地文件')
+          plan.push({ type: 'delete-local', rel: k, reason: 'remote-deleted' })
+        } else if (decision === 'keep-modified') {
+          await syncLog('[warn] ' + k + ' 远程未找到但本地已修改，为了安全不删除本地文件')
         } else {
-          // 上次没同步过 → 本地新增，上传
           plan.push({ type: 'upload', rel: k, reason: 'local-new' })
         }
       }
