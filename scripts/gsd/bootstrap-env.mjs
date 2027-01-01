@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, cpSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, relative } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 
 const argv = new Set(process.argv.slice(2))
 const CHECK = argv.has('--check') || argv.size === 0
@@ -101,6 +101,24 @@ for (const skill of registry.skills ?? []) {
   skillReport.push({ name: skill.name, vendor, dest, files })
 }
 
+// ───────────────────────────────────────────── 2.1 hook de runtime (SessionStart)
+const runtimeHook = registry.session_start?.runtime_hook
+const settingsPath = runtimeHook?.target ?? '.claude/settings.json'
+const hookCommand = runtimeHook?.command ?? 'node scripts/gsd/session-start.mjs --quiet'
+const hookInstalled = () => {
+  if (!existsSync(settingsPath)) return false
+  try {
+    const cfg = JSON.parse(readFileSync(settingsPath, 'utf8'))
+    const list = cfg.hooks?.[runtimeHook?.event ?? 'SessionStart'] ?? []
+    return JSON.stringify(list).includes('session-start.mjs')
+  } catch {
+    return false
+  }
+}
+if (CI) info('E4', 'hook de runtime não é verificado em CI')
+else if (hookInstalled()) ok('E4', `hook SessionStart instalado (${settingsPath})`)
+else warn('E4', `hook SessionStart ausente em ${settingsPath} — rode --install (verifica o ambiente a cada sessão)`)
+
 // ───────────────────────────────────────────── 3. toolchain
 try {
   const nodeV = process.version.replace(/^v/, '')
@@ -128,6 +146,26 @@ if (INSTALL) {
       console.error(`[bootstrap] falha ao instalar o motor: ${String(err.stderr ?? err.message).slice(0, 300)}`)
     }
   }
+  // hook de runtime: garante que a abertura de sessão rode sozinha
+  try {
+    const cfg = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {}
+    cfg.hooks = cfg.hooks ?? {}
+    const event = runtimeHook?.event ?? 'SessionStart'
+    const list = Array.isArray(cfg.hooks[event]) ? cfg.hooks[event] : []
+    const jaTem = JSON.stringify(list).includes('session-start.mjs')
+    if (!jaTem) {
+      list.push({ hooks: [{ type: 'command', command: hookCommand }] })
+      cfg.hooks[event] = list
+      mkdirSync(dirname(settingsPath), { recursive: true })
+      writeFileSync(settingsPath, `${JSON.stringify(cfg, null, 2)}\n`)
+      console.log(`[bootstrap] hook ${event} → ${settingsPath}`)
+    } else {
+      console.log(`[bootstrap] hook ${event} já presente`)
+    }
+  } catch (err) {
+    console.warn(`[bootstrap] não consegui registrar o hook de runtime: ${String(err.message).slice(0, 120)}`)
+  }
+
   for (const s of skillReport) {
     mkdirSync(s.dest, { recursive: true })
     cpSync(s.vendor, s.dest, { recursive: true })

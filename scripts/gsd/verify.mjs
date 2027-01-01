@@ -341,6 +341,20 @@ function checkEnvironmentAndHandoff() {
       'sem ele a próxima sessão não sabe o que reinstalar — ver docs/gsd/AMBIENTE.md')
   }
 
+  // E8: a abertura de sessão tem de estar declarada (hooks + pelo menos um bloqueante)
+  if (has('.github/gsd/environment.json')) {
+    try {
+      const env = JSON.parse(read('.github/gsd/environment.json'))
+      const hooks = env.session_start?.hooks ?? []
+      const blocking = hooks.filter((h) => h.blocking)
+      if (!hooks.length) fail('E8', 'Sem hooks de abertura declarados', 'environment.json → session_start.hooks', 'ver docs/gsd/AMBIENTE.md §6')
+      else if (!blocking.length) warn('E8', 'Nenhum hook de abertura é bloqueante', `${hooks.length} hook(s)`, 'sem bloqueio, a abertura vira sugestão')
+      else pass('E8', `${hooks.length} hooks de abertura (${blocking.length} bloqueante(s))`)
+    } catch {
+      warn('E8', 'environment.json ilegível', 'session_start', 'corrija o JSON')
+    }
+  }
+
   // H1: o handoff do ciclo tem de existir e ser recente (ciclo sem handoff é ciclo incompleto)
   const handoff = '.planning/handoff/HANDOFF.md'
   if (!has(handoff)) {

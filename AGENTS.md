@@ -190,7 +190,7 @@ O processo não depende de alguém lembrar. Três pontos de injeção, todos com
 
 | Momento | Ação obrigatória | Comando / artefato |
 |---------|------------------|--------------------|
-| **Abrir sessão/atividade** | verificar o repositório e a instalação, então ler a posição real e as dívidas priorizadas (não o que você lembra) | `npm run gsd:env` · `npm run gsd:verify` · `.planning/STATE.md` · `.planning/handoff/HANDOFF.md` · `node scripts/gsd/decision.mjs check` |
+| **Abrir sessão/atividade** | rodar **todos os hooks de abertura** e então ler a posição real e as dívidas priorizadas (não o que você lembra) | `npm run gsd:env` (hooks declarados em `.github/gsd/environment.json` → `session_start`: env → governance → decisions → handoff → divergence → repo) · `.planning/STATE.md` · `.planning/handoff/HANDOFF.md` |
 | **Durante** | decisão tomada é decisão registrada — no mesmo commit | `.planning/STATE.md` → `Decisions` |
 | **Fechar ciclo** | coletar dívidas/pendências, priorizar por impacto × dependência, gravar handoff e abrir issue para o que sobrou | `node scripts/gsd/cycle-digest.mjs --write --issues` |
 | **No PR** | o gate devolve resultado do ciclo + próxima ação priorizada (nada de "confira os checks") | comentário fixo do `pr-gate.yml` |
