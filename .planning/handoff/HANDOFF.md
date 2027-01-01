@@ -1,6 +1,6 @@
 # Handoff do ciclo — 2027-01-01
 
-> Snapshot: HEAD `7e95e7c5` · branch `arena/eb7e5c8c-flymd` · gerado em 2027-01-01T17:13:27.644Z
+> Snapshot: HEAD `8088528c` · branch `arena/eb7e5c8c-flymd` · gerado em 2027-01-01T17:19:01.352Z
 > Este handoff descreve o código em `HEAD` acima. Commit em `src/`, `src-tauri/`, `package.json` ou workflows o invalida — a abertura de sessão cobra (`npm run gsd:env`).
 
 Fase atual: **3** · itens coletados: **26** · bloqueados: **0**
