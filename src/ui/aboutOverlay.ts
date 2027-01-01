@@ -11,12 +11,13 @@ type ShortcutRow = {
 }
 
 function escapeHtml(text: string): string {
+  // `replaceAll` exige `lib: ES2021`; aqui a substituição é de 1 caractere, regex é equivalente
   return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 function renderShortcutKeysCell(keys: string): string {

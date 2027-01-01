@@ -11226,16 +11226,6 @@ setCommandPaletteProvider(async () => {
   }
 })
 
-// 简单判断一个字符串是否更像本地路径（用于区分本地/远程安装）
-function isLikelyLocalPath(input: string): boolean {
-  const v = (input || '').trim()
-  if (!v) return false
-  if (/^[A-Za-z]:[\\/]/.test(v)) return true  // Windows 盘符路径
-  if (/^\\\\/.test(v)) return true            // Windows UNC 路径
-  if (v.startsWith('/')) return true          // 类 Unix 绝对路径
-  return false
-}
-
 // 兼容旧代码：保留空实现，防止第三方脚本直接调用 showExtensionsOverlay
 async function showExtensionsOverlay(show: boolean): Promise<void> {
   try {

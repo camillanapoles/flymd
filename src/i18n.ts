@@ -9,7 +9,9 @@ const LS_KEY = 'flymd.locale'
 
 function detectSystemLocale(): Locale {
   try {
-    const lang = (navigator.language || navigator['userLanguage'] || 'en').toLowerCase()
+    // `userLanguage` é legado do IE e não existe no tipo `Navigator` do lib DOM
+    const nav = navigator as Navigator & { userLanguage?: string }
+    const lang = (nav.language || nav.userLanguage || 'en').toLowerCase()
     if (lang.startsWith('zh')) return 'zh'
   } catch {}
   return 'en'

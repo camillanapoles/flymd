@@ -1,3 +1,4 @@
+import { asBufferSource } from '../core/bytes'
 import { invoke } from '@tauri-apps/api/core'
 import type { S3UploaderConfig } from './types'
 // 直连 S3/R2（SigV4）最小实现：
@@ -44,9 +45,9 @@ async function sha256Hex(data: ArrayBuffer | string): Promise<string> {
 }
 
 async function hmacSha256Raw(key: ArrayBuffer | Uint8Array, data: string): Promise<ArrayBuffer> {
-  const k = key instanceof ArrayBuffer ? key : key.buffer
-  const cryptoKey = await crypto.subtle.importKey('raw', k, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  const sig = await crypto.subtle.sign('HMAC', cryptoKey, new TextEncoder().encode(data))
+  const k = key instanceof ArrayBuffer ? new Uint8Array(key) : key
+  const cryptoKey = await crypto.subtle.importKey('raw', asBufferSource(k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const sig = await crypto.subtle.sign('HMAC', cryptoKey, asBufferSource(new TextEncoder().encode(data)))
   return sig
 }
 
