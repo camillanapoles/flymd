@@ -9548,7 +9548,7 @@ function bindEvents() {
         const isCtrlShiftI = (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'i'
         if (isF12 || isCtrlShiftI) {
           e.preventDefault()
-          try { getCurrentWebview().openDevtools() } catch {}
+          try { openWebviewDevtools() } catch {}
           return
         }
       }
@@ -10674,6 +10674,18 @@ function bindEvents() {
   })()
 }
 
+/**
+ * Abre o DevTools da webview, se a API existir.
+ *
+ * `@tauri-apps/api` 2.x **não** expõe `openDevtools()` no objeto `Webview` (a versão 1.x expunha):
+ * a chamada antiga era `no-op` silencioso e gerava `TS2339`. Em builds de debug/homolog o DevTools
+ * abre pelo menu/atalho nativo do WebView; aqui só tentamos a API (sem quebrar se ausente).
+ */
+function openWebviewDevtools(): void {
+  const wv = getCurrentWebview() as unknown as { openDevtools?: () => void }
+  if (typeof wv.openDevtools === 'function') wv.openDevtools()
+}
+
 // 启动
 (async () => {
   try {
@@ -10855,7 +10867,7 @@ function bindEvents() {
       document.addEventListener('keydown', (e: KeyboardEvent) => {
         const isF12 = e.key === 'F12'
         const isCtrlShiftI = (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'i'
-        if (isF12 || isCtrlShiftI) { e.preventDefault(); try { getCurrentWebview().openDevtools() } catch {} }
+        if (isF12 || isCtrlShiftI) { e.preventDefault(); try { openWebviewDevtools() } catch {} }
       })
     } catch {}
     // 便签模式检测：检查启动参数中是否有 --sticky-note
@@ -10895,15 +10907,17 @@ function bindEvents() {
 
       // 恢复源码模式状态（如果有便签前记录）
       try {
-        if (store) {
-          const editorState = await store.get('editorModeBeforeSticky') as { mode: string; wysiwygV2Active: boolean } | null
+        // `store` é `let` de módulo atribuído só dentro de funções: o CFA o reduz a `null` aqui.
+        const st = store as Store | null
+        if (st) {
+          const editorState = await st.get('editorModeBeforeSticky') as { mode: string; wysiwygV2Active: boolean } | null
           if (editorState) {
             // 恢复源码模式，并清除记录
             // 注意：这里只是恢复状态变量，UI 切换会在后续文件打开时自动处理
             mode = editorState.mode as 'edit' | 'preview'
             // wysiwygV2Active 的恢复需要等 UI 加载完成后处理，这里只清除记录
-            await store.delete('editorModeBeforeSticky')
-            await store.save()
+            await st.delete('editorModeBeforeSticky')
+            await st.save()
           }
         }
       } catch (e) {
@@ -10985,7 +10999,8 @@ function bindEvents() {
       const SOURCEMODE_DEFAULT_KEY = 'flymd:sourcemode:default'
       const wysiwygDefault = localStorage.getItem(WYSIWYG_DEFAULT_KEY) === 'true'
       const sourcemodeDefault = localStorage.getItem(SOURCEMODE_DEFAULT_KEY) === 'true'
-      const hasCurrentPdf = !!(currentFilePath && currentFilePath.toLowerCase().endsWith('.pdf'))
+      const cfp = currentFilePath as string | null // idem: `let` de módulo, CFA reduz a `null`
+      const hasCurrentPdf = !!(cfp && cfp.toLowerCase().endsWith('.pdf'))
 
       // 若同时存在旧数据冲突，以“源码模式默认”为优先，确保语义明确；
       // 但若启动时已通过“打开方式”直接打开的是 PDF，则不要在这里强制切到所见模式，避免覆盖 PDF 预览。

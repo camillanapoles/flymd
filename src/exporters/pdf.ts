@@ -185,7 +185,9 @@ function pickBreakYByWhitespace(canvas: HTMLCanvasElement, yStart: number, yTarg
   // 目的：把分页切到“行间空白”处，避免 PDF 里出现“半行被切掉/上下页不连贯”。
   // 这不是完美排版，但比固定像素硬切强太多，而且实现足够简单。
   try {
-    const ctx = canvas.getContext('2d', { willReadFrequently: true } as any)
+    // `as any` no segundo argumento quebra a resolução de overload: o retorno vira `RenderingContext`
+    // (união), que não tem `getImageData`. Fixamos o tipo real, que é o que o canvas 2d devolve.
+    const ctx = canvas.getContext('2d', { willReadFrequently: true } as any) as CanvasRenderingContext2D | null
     if (!ctx) return yTarget
 
     const height = canvas.height | 0
