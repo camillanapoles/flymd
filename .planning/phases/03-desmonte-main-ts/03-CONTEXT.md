@@ -32,5 +32,8 @@ Não refatorar por estética. Cada incremento precisa ser **verificável sem tes
 | 3.7 | `TS2339` (10): propriedade inexistente | união de `RenderingContext`, API Tauri 2 e estreitamento `never` | **feito** 2027-01-01 — 52→42 (`03-07-SUMMARY.md`) |
 | 3.8 | `TS2345` (10): argumento incompatível | chave i18n ausente, `string\|null` no recentes, literais de DPI, `MutationRecord` | **feito** 2027-01-01 — 42→31, revisado pela skill `code-review` (`03-08-SUMMARY.md`) |
 | 3.9 | `TS2322/1345/2554/7006` (23) | forma (typed arrays, callbacks `void`, aridade) | **feito** 2027-01-01 — 31→7, achou bug real da ordenação da biblioteca (`03-09-SUMMARY.md`) |
-| 3.10 | triar os 7 restantes (bug vs. aceito) | cada um individual | pendente |
-| 3.11 | extrair módulos coesos de `main.ts` (I/O de arquivo, abas, exportação) | 11k linhas | alto — só com teste antes |
+| 3.10 | triar os 7 restantes (bug vs. aceito) | cada um individual | **feito** 2027-01-01 — 7→**0**, duplicação de `isLikelyLocalPath` corrigida e contrato de módulo do split blindado (`03-10-SUMMARY.md`) |
+| 3.11 | extrair módulos coesos de `main.ts` (I/O de arquivo, abas, exportação) | 11k linhas | alto — **bloqueado até a Fase 4** dar rede de testes aos alvos (ver decisão) |
+
+**Subtrilha de tipos encerrada em 3.10:** `tsc --noEmit` = **0**, baseline `0/0`. Próximo passo é a
+**Fase 4 antecipada** (testes dos alvos de extração), conforme `DEC-20270101-f3-tipos-vs-extracao-f4`.

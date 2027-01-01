@@ -20,10 +20,10 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 ## Current Position
 
-Phase: 3 of 7 (Desmonte incremental do main.ts) — planos 03-01 e 03-02 concluídos
+Phase: 3 of 7 (Desmonte incremental do main.ts) — subtrilha de tipos **encerrada** (03-03…03-10)
 Plan: 1 of 1 in current phase
-Status: Phase 3 em andamento (9/TBD) — types 110→7; próximo é 3.10 (triagem dos 7) e depois Fase 4 antecipada
-Last activity: 2027-01-01 — 03-09 executado: 31→7 e bug real da ordenação da biblioteca (store omitido) + 7 testes
+Status: Phase 3 em andamento (10/TBD) — types **110→0**, baseline 0/0; próximo é a Fase 4 antecipada (rede de testes dos alvos de extração), depois 3.11
+Last activity: 2027-01-01 — 03-10 executado: 7→0, duplicação de `isLikelyLocalPath` removida e contrato de módulo do split preview blindado + 7 testes (39/39)
 
 Progress: [██████░░░░] 60%
 
@@ -57,6 +57,7 @@ Progress: [██████░░░░] 60%
 - [Hooks 2027-01-01]: ciclo fechado nas duas pontas — `npm run gsd:pr` (pré-PR, gera handoff) e `npm run gsd:post-pr` (pós-merge: sincroniza main, refaz handoff, **roda a abertura**), cada um com git hook (`pre-push`, `post-merge`).
 - [Hooks 2027-01-01]: `gsd:env` virou runner declarativo de hooks; agora inclui `memory` (handoff fresco vs. código + relatório do APK reprodutível + `codebase/` + `ROADMAP` + `todos/`) e existe o hook de pré-PR `npm run gsd:pr` (+ `.git/hooks/pre-push`) que **gera o handoff consumido pela abertura**.
 - [Execução 2027-01-01]: `ANDROID-APK.md` reescrito com `R1…R13` — cada afirmação cita o comando que a reproduz, e `repro-check.mjs` cobra isso no hook e no `verify` (E9).
+- [Fase 3 / 03-10 2027-01-01]: `tsc --noEmit` = **0** (7→0). Dois achados estruturais: `isLikelyLocalPath` existia **duas vezes** (cópia solta em `main.ts` + a canônica em `core/pathUtils.ts`) e `sourcePreviewSplit.ts` não era módulo (`TS2306`) apesar de ser carregado por efeito colateral — o `catch` só fazia `console.warn`, então qualquer falha sumiria com a view dividida calada. Os outros 5 eram ruído de `lib`/overload, resolvidos sem `as any` amplo. Guardas em `tests/typecheck-triage.test.mjs` (falham no código antigo: 4 de 7).
 - [Fase 3 / 03-09 2027-01-01]: `TS2322/1345/2554/7006` zerados (31→7) e **bug real**: `getLibrarySort`/`setLibrarySort` chamados sem o `store` → preferência de ordenação nunca era lida nem gravada; guarda de sítio de chamada falha no código antigo.
 - [Plano 2027-01-01]: decisão `DEC-20270101-f3-tipos-vs-extracao-f4` — subtrilha de tipos encerra em 3.10 (triagem) e a Fase 4 (rede de testes) é antecipada para antes da extração; ROADMAP atualizado.
 - [Fase 3 / 03-08 2027-01-01]: `TS2345` 10→0 — `t('search.title')` era **chave de i18n inexistente** (tooltip sem texto), `pushRecent` recebia `string|null`, literais de DPI viraram `PhysicalSize/PhysicalPosition` (serialização verificada idêntica) e `MutationRecord`→`ViewMutationRecord`; revisão pela skill `code-review` registrada (sem revisor independente disponível).
@@ -94,8 +95,8 @@ Progress: [██████░░░░] 60%
 
 ### Blockers/Concerns
 
-- [Phase 2] `tsc --noEmit` acusa **131 linhas de erro** (medido no CI em 2026-12-29). O plano da Fase 2 precisa triar por grupo (`src/core/htmlPasteImages.ts`, `src/exporters/pdf.ts`, `src/extensions/extensionsPanel.ts`, tipagem de `html2pdf.js`) em vez de assumir zero.
-- [Phase 3] Extração de `main.ts` sem rede de testes nos pontos tocados é arriscada: cada plano precisa de teste antes.
+- [Phase 2] ~~`tsc --noEmit` acusa 131 linhas de erro~~ — **resolvido**: baseline em **0/0** desde 03-10 (2027-01-01). O guard `typecheck` agora reprova **qualquer** erro novo.
+- [Phase 3] Extração de `main.ts` sem rede de testes nos pontos tocados é arriscada: cada plano precisa de teste antes — é exatamente o que a **Fase 4 antecipada** resolve antes do 3.11 (decisão `DEC-20270101-f3-tipos-vs-extracao-f4`).
 - [Automação] `pr-monitor.yml` e `blocks-lock.yml` só ficam acionáveis (dispatch/schedule) **depois de entrarem na `main`** — workflows sem gatilho `pull_request`/`push` não são registrados a partir de branch.
 
 ## Deferred Items

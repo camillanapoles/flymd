@@ -400,3 +400,7 @@ if (document.readyState === 'loading') {
 } else {
   setTimeout(initSplitPreview, 800)
 }
+
+// Este arquivo é carregado por efeito colateral (`import('./modes/sourcePreviewSplit')` em main.ts):
+// não exporta nada, mas precisa ser um *módulo* para o TS aceitar o import dinâmico (TS2306).
+export {}

@@ -358,7 +358,7 @@ export async function openPluginMenuManager(host: PluginMenuManagerHost): Promis
         const id = el.getAttribute('data-plugin-id') || ''
         if (!id) return
         try {
-          const v = (el.value === 'bottom' ? 'bottom' : 'top') as const
+          const v: 'bottom' | 'top' = el.value === 'bottom' ? 'bottom' : 'top'
           setPluginRibbonPosition(id, v)
           refreshAllRibbonButtonPlacement()
           refreshAllRibbonButtonOrder()

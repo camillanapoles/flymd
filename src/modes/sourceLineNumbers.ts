@@ -333,7 +333,7 @@ function hookEditorTextMutations(editor: HTMLTextAreaElement, onTextChanged: () 
     const originalSetRangeText = editor.setRangeText.bind(editor)
     ;(editor as any).setRangeText = (...args: any[]) => {
       const prev = String(editor.value || '')
-      const result = originalSetRangeText(...args)
+      const result = (originalSetRangeText as any)(...args) // overload com tupla: spread de any[] exige cast
       if (String(editor.value || '') !== prev) onTextChanged()
       return result
     }
