@@ -30,4 +30,5 @@ Não refatorar por estética. Cada incremento precisa ser **verificável sem tes
 | 3.5 | `TS7016` (11): imports sem declaração | `@types/*` ausente + subcaminhos sem `.d.ts` | **feito** 2027-01-01 — 77→60 (`03-05-SUMMARY.md`) |
 | 3.6 | `TS2307` (8): imports `?url`/`?worker`/`.css` | falta `vite/client` | **feito** 2027-01-01 — 60→52 (`03-06-SUMMARY.md`) |
 | 3.7 | `TS2339` (10): propriedade inexistente | união de `RenderingContext`, API Tauri 2 e estreitamento `never` | **feito** 2027-01-01 — 52→42 (`03-07-SUMMARY.md`) |
-| 3.8 | extrair módulos coesos de `main.ts` (I/O de arquivo, abas, exportação) | 11k linhas | alto — só com teste antes |
+| 3.8 | `TS2345` (10): argumento incompatível | chave i18n ausente, `string\|null` no recentes, literais de DPI, `MutationRecord` | **feito** 2027-01-01 — 42→31, revisado pela skill `code-review` (`03-08-SUMMARY.md`) |
+| 3.9 | extrair módulos coesos de `main.ts` (I/O de arquivo, abas, exportação) | 11k linhas | alto — só com teste antes |
