@@ -22,8 +22,8 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 Phase: 3 of 7 (Desmonte incremental do main.ts) — planos 03-01 e 03-02 concluídos
 Plan: 1 of 1 in current phase
-Status: Phase 3 em andamento (7/TBD) — 03-03…03-07 feitos (types 110→42); próximo é TS2345 (10)
-Last activity: 2027-01-01 — 03-07 executado: TS2339 zerado + F12 de DevTools morto desde o Tauri 2; types 110→42 (−62%)
+Status: Phase 3 em andamento (8/TBD) — 03-03…03-08 feitos (types 110→31); próximo é TS2322 (8)
+Last activity: 2027-01-01 — 03-08 executado com a skill code-review: TS2345 zerado (chave i18n ausente, DPI, ViewMutationRecord); types 110→31 (−72%)
 
 Progress: [██████░░░░] 60%
 
@@ -57,6 +57,7 @@ Progress: [██████░░░░] 60%
 - [Hooks 2027-01-01]: ciclo fechado nas duas pontas — `npm run gsd:pr` (pré-PR, gera handoff) e `npm run gsd:post-pr` (pós-merge: sincroniza main, refaz handoff, **roda a abertura**), cada um com git hook (`pre-push`, `post-merge`).
 - [Hooks 2027-01-01]: `gsd:env` virou runner declarativo de hooks; agora inclui `memory` (handoff fresco vs. código + relatório do APK reprodutível + `codebase/` + `ROADMAP` + `todos/`) e existe o hook de pré-PR `npm run gsd:pr` (+ `.git/hooks/pre-push`) que **gera o handoff consumido pela abertura**.
 - [Execução 2027-01-01]: `ANDROID-APK.md` reescrito com `R1…R13` — cada afirmação cita o comando que a reproduz, e `repro-check.mjs` cobra isso no hook e no `verify` (E9).
+- [Fase 3 / 03-08 2027-01-01]: `TS2345` 10→0 — `t('search.title')` era **chave de i18n inexistente** (tooltip sem texto), `pushRecent` recebia `string|null`, literais de DPI viraram `PhysicalSize/PhysicalPosition` (serialização verificada idêntica) e `MutationRecord`→`ViewMutationRecord`; revisão pela skill `code-review` registrada (sem revisor independente disponível).
 - [Fase 3 / 03-07 2027-01-01]: `TS2339` 10→0 — união `RenderingContext` (pdf), `Webview.openDevtools` inexistente no Tauri 2 (atalho F12 morto) e `never` do CFA em `let` de módulo/callback; types 110→42.
 - [Fase 3 / 03-06 2027-01-01]: `TS2307` 8→0 — `src/vite-env.d.ts` com `vite/client` (css, `?url`, `?worker`); types 110→52.
 - [Fase 3 / 03-05 2027-01-01]: `TS7016` 11→0 — `@types/markdown-it|js-yaml|markdown-it-footnote` instalados (não shims) e `src/types/vendor-subpaths.d.ts` para mermaid `.mjs`, katex/mhchem e bundle html2pdf; types 110→60 acumulado.

@@ -139,6 +139,8 @@ const dict = {
     'tab.outline': '大纲',
     'tab.files.short': '目录',
     'tab.outline.short': '大纲',
+    'search.title': '搜索', // 库侧栏的搜索按钮（main.ts: t('search.title')）
+
     'outline.layout': '大纲布局',
     'outline.pin.auto': '自动隐藏',
     'outline.pin.fixed': '固定',
@@ -658,6 +660,7 @@ const dict = {
 
     'tab.files': 'Tree',
     'tab.outline': 'Outline',
+    'search.title': 'Search',
     'tab.files.short': 'Tree',
     'tab.outline.short': 'Outl',
     'outline.layout': 'Outline Layout',

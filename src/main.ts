@@ -32,6 +32,7 @@ import { open as openFileHandle, BaseDirectory } from '@tauri-apps/plugin-fs'
 // Tauri v2 插件 opener 的导出为 openUrl / openPath，不再是 open
 import { openPath, openUrl } from '@tauri-apps/plugin-opener'
 import { getCurrentWindow, currentMonitor } from '@tauri-apps/api/window'
+import { PhysicalPosition, PhysicalSize } from '@tauri-apps/api/dpi'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { appLocalDataDir } from '@tauri-apps/api/path'
@@ -3111,7 +3112,7 @@ wysiwygCaretEl.id = 'wysiwyg-caret'
   try {
     configureOutlineDockUi({
       getStore: () => store as any,
-      t: (k) => t(k) as any,
+      t: (k) => t(k as Parameters<typeof t>[0]), // k vem como `string` do contrato do componente
       getOutlineLayout: () => outlineLayout as any,
       requestApplyOutlineLayout: () => { try { applyOutlineLayout() } catch {} },
     })
@@ -4636,7 +4637,7 @@ async function openFile(preset?: string) {
     await switchToPreviewAfterOpen()
     // 打开后恢复上次阅读/编辑位置
     await restoreDocPosIfAny(selectedPath)
-    await pushRecent(currentFilePath)
+    await pushRecent(selectedPath) // currentFilePath é `string | null`; aqui o caminho é o recém-aberto
     await renderRecentPanel(false)
     logInfo('�ļ����سɹ�', { path: selectedPath, size: content.length })
   } catch (error) {
@@ -4741,7 +4742,7 @@ async function showPdfPreview(filePathRaw: string, opts?: { updateRecent?: boole
 
   const updateRecent = opts?.updateRecent !== false
   if (updateRecent) {
-    try { await pushRecent(currentFilePath) } catch {}
+    try { await pushRecent(filePath) } catch {} // idem: caminho do PDF em exibição
     try { await renderRecentPanel(false) } catch {}
   }
 
@@ -6859,7 +6860,7 @@ function initWindowsCompositorPoke() {
       // 某些机器上需要触发一次 WM_SIZE 才会把透明 surface 刷干净：同尺寸 setSize 当作无损 poke
       try {
         const s = await win.innerSize()
-        await win.setSize({ type: 'Physical', width: s.width, height: s.height })
+        await win.setSize(new PhysicalSize(s.width, s.height))
       } catch {}
     } catch {} finally {
       // 避免 setSize 触发的 window 事件反复回调导致抖动
@@ -7128,9 +7129,9 @@ function initWindowResize() {
       const win = getCurrentWindow()
       // 先设置位置（如果需要），再设置尺寸
       if (newX !== startPosX || newY !== startPosY) {
-        await win.setPosition({ type: 'Physical', x: Math.round(newX), y: Math.round(newY) })
+        await win.setPosition(new PhysicalPosition(Math.round(newX), Math.round(newY)))
       }
-      await win.setSize({ type: 'Physical', width: Math.round(newWidth), height: Math.round(newHeight) })
+      await win.setSize(new PhysicalSize(Math.round(newWidth), Math.round(newHeight)))
     } catch {}
   })
 
@@ -7585,7 +7586,7 @@ function resetStickyModeFlags(): void {
       if (maxH > 0 && targetH > maxH) targetH = maxH
 
     if (targetW !== size.width || targetH !== size.height) {
-      await win.setSize({ type: 'Physical', width: Math.round(targetW), height: Math.round(targetH) })
+      await win.setSize(new PhysicalSize(Math.round(targetW), Math.round(targetH)))
     }
   } catch {}
 }
@@ -7634,7 +7635,7 @@ async function centerWindow(): Promise<void> {
 
     const x = Math.round(waX + Math.max(0, (waW - size.width) / 2))
     const y = Math.round(waY + Math.max(0, (waH - size.height) / 2))
-    await win.setPosition({ type: 'Physical', x, y })
+    await win.setPosition(new PhysicalPosition(x, y))
   } catch {}
 }
 
