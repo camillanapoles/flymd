@@ -3,7 +3,7 @@ id: DEC-20270101-webdav-p1-vs-typecheck
 date: 2027-01-01
 title: Priorizar WebDAV (risco de perda de dados) ou a dívida de tipos (03-03/03-04)?
 tier: T1
-status: decided
+status: implemented
 reversibility: reversível (nenhuma mudança de contrato; teste antes de código)
 owner: agente (arena)
 review_by: 2027-01-14
@@ -76,3 +76,46 @@ revisada — não estendida por inércia.
 - **Sinal que muda a decisão:** teste de caracterização demonstrando caminho de apagamento (→ B vira
   bloqueador, prioridade máxima); ou 30+ dias sem o teste escrito (→ decisão expira, volta A).
 - **O que observar:** se usuários relatam arquivos desaparecendo após sync (issue/release notes).
+
+---
+
+## Adendo 2027-01-01 — evidência coletada e resultado
+
+**Status:** decidido → **executado no mesmo ciclo** (o timebox não foi necessário: o teste escreveu-se em
+uma sessão, como o gatilho previa).
+
+### O que a evidência mostrou
+
+| Premissa do registro | Observado | Fonte |
+|---|---|---|
+| "a detecção de remoto vazio pode falhar" | **Parcialmente falso**: quando a listagem **falha**, `listRemoteRecursively` lança e o plano nem é construído (`webdavSync.ts:1634`) | leitura de código |
+| "o risco é apagar dados" | **Verdadeiro por composição**: uma listagem que **funciona e volta vazia** (root errado, namespace recriado, credencial que lista nada) marcava *todos* os arquivos locais inalterados como `delete-local` | teste `tests/webdav-plan-rules.test.mjs` ("RISCO: com remoto vazio e manifesto cheio…") |
+| "não há teste em WebDAV" | Confirmado: 0 de 13 testes tocavam o módulo | `npm test` antes da mudança |
+
+### O que mudou
+
+1. **Regras puras extraídas** para `src/extensions/webdavPlanRules.ts` (`decideLocalMissingRule`,
+   `isSuspiciousEmptyRemote`) — a política de apagar local deixou de viver inline em um arquivo de 149 KB.
+2. **Guarda anti-perda**: listagem remota vazia + manifesto com arquivos + estratégia `auto` ⇒ **aborta a
+   rodada** com log `[empty-remote-guard]` e status na UI, em vez de planejar deleções.
+3. **13 testes de caracterização** (`tests/webdav-plan-rules.test.mjs`) fixando cada ramo da política,
+   incluindo o caminho perigoso e a prova de que a guarda o fecha.
+
+### Verificação
+
+- `npm test` → **25/25** (13 antigos + 12 novos) · `npm run typecheck` → **110** (sem regressão) ·
+  `npm run build` → verde (36,7 s).
+- Comportamento preservado nos casos legítimos: `keep` continua não apagando, `ask` continua perguntando,
+  arquivo nunca sincronizado continua sendo upload.
+
+### Risco residual (novo, honesto)
+
+A guarda cobre **vazio**. Não cobre **listagem parcial** (servidor que devolve 200 com um subconjunto —
+truncamento, falha silenciosa de um subdiretório): os arquivos omitidos ainda cairiam em `delete-local`.
+Mitigação proposta para o próximo ciclo: heurística de proporção (`faltando > 50% do manifesto` ⇒ aborta)
+— registrada em `CONCERNS.md` como risco P2, não implementada aqui por não haver evidência de campo.
+
+### Recomendação do juiz (decision-review)
+
+**Manter** a decisão e a implementação. **Coletar evidência** antes de endurecer mais: observar 2 semanas
+de logs `[empty-remote-guard]` em uso real. Revisão mantida para **2027-01-14**.

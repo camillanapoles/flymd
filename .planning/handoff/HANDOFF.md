@@ -1,6 +1,6 @@
 # Handoff do ciclo — 2027-01-01
 
-Fase atual: **3** · itens coletados: **24** · bloqueados: **0**
+Fase atual: **3** · itens coletados: **25** · bloqueados: **0**
 
 ## Próximas ações (prioridade = impacto × dependência)
 
@@ -10,7 +10,7 @@ Fase atual: **3** · itens coletados: **24** · bloqueados: **0**
 | 2 | Cobertura de teste fina (3 arquivos) — mas desde 2026-12-29 o `npm test` roda em todo PR (gate por blocos) e está verde | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
 | 3 | Áreas críticas sem teste: `webdavSync.ts` (149 KB), `pluginHost.ts` (88 KB), `wysiwyg/v2/index.ts` (106 KB), `exporters/pdf.ts` | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
 | 4 | `panic = "abort"` + config de release sensível a performance sem benchmark registrado | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
-| 5 | Sincronização WebDAV pode apagar dados se a detecção de "remoto vazio" falhar | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
+| 5 | Sincronização WebDAV pode apagar dados — *mitigado em 2027-01-01*: listagem vazia com manifesto cheio agora aborta a rodada (`webdavPlanRule | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
 | 6 | Dano de merge acumulado em `src/main.ts`: blocos de código colados no lugar errado (139 linhas dentro do laço de hash do Mermaid, funções de | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
 | 7 | Trilha Android congelada: último APK `android-v0.1.6` em 2026-01-16; o app mobile vive numa branch `android` divergente (141 à frente / 364  | risco | P1 | 110 | — | `.planning/codebase/CONCERNS.md` |
 | 8 | Desmonte incremental do main.ts — In progress | fase | P1 | 110 | — | `.planning/ROADMAP.md` |
