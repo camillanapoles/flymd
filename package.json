@@ -15,6 +15,7 @@
     "gsd:env:install": "node scripts/gsd/bootstrap-env.mjs --install",
     "gsd:digest": "node scripts/gsd/cycle-digest.mjs",
     "gsd:handoff": "node scripts/gsd/cycle-digest.mjs --write --issues",
+    "gsd:decisions": "node scripts/gsd/decision.mjs check",
     "gsd:status": "node scripts/gsd/verify.mjs --status",
     "gsd:progress": "node .claude/gsd-core/bin/gsd-tools.cjs init progress || echo \"gsd-core não instalado — veja docs/gsd/INSTALACAO.md\"",
     "gsd:onboard": "node .claude/gsd-core/bin/gsd-tools.cjs init onboard || echo \"gsd-core não instalado — veja docs/gsd/INSTALACAO.md\"",

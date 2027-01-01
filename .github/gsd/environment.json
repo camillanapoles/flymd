@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "_doc": "Registro do ambiente do agente: o que precisa estar instalado para o processo GSD funcionar, de onde vem e como reinstalar. Verificado por scripts/gsd/bootstrap-env.mjs --check e por npm run gsd:verify. Atualize com `node scripts/gsd/bootstrap-env.mjs --update`.",
-  "updated_at": "2026-12-31",
+  "updated_at": "2027-01-01",
   "tooling": {
     "node": {
       "required": ">=20",
@@ -30,21 +30,215 @@
       "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
       "vendor_dir": "skills/session-management",
       "install_to": ".claude/skills/session-management",
-      "files": [
-        "SKILL.md",
-        "README.md"
-      ],
+      "why": "ciclo de sessão: start/update/end/today — handoff e continuidade",
       "commands": [
         "start",
         "end",
         "update",
         "today"
       ],
-      "why": "fechamento de ciclo com handoff, dívidas e continuidade entre sessões — base do scripts/gsd/cycle-digest.mjs",
-      "adapted": "nosso digest usa .planning/ (STATE/CONCERNS/todos/ROADMAP) como fonte de estado, em vez de state/*.md",
+      "files": [
+        "README.md",
+        "SKILL.md"
+      ],
       "hashes": {
-        "SKILL.md": "17344bc13957620c",
-        "README.md": "ccfc82a57f62f5ab"
+        "README.md": "ccfc82a57f62f5ab",
+        "SKILL.md": "17344bc13957620c"
+      }
+    },
+    {
+      "name": "decision-review",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/decision-review",
+      "install_to": ".claude/skills/decision-review",
+      "why": "juiz de decisões: revisa uma decisão contra as premissas e evidência posteriores, com gatilho de revisão",
+      "files": [
+        "SKILL.md"
+      ],
+      "hashes": {
+        "SKILL.md": "bc7ebbf7a43ff733"
+      }
+    },
+    {
+      "name": "code-review",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/code-review",
+      "install_to": ".claude/skills/code-review",
+      "why": "revisão proporcional ao risco: tiering, revisor independente, achados verificados contra o arquivo",
+      "files": [
+        "README.md",
+        "SKILL.md",
+        "patterns/subagent-prompts.md"
+      ],
+      "hashes": {
+        "README.md": "6beed24d61ea5c2f",
+        "SKILL.md": "b5849115a9e8f8bd",
+        "patterns/subagent-prompts.md": "d6e53dd2756cece8"
+      }
+    },
+    {
+      "name": "eval-integrity",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/eval-integrity",
+      "install_to": ".claude/skills/eval-integrity",
+      "why": "auditoria de avaliação/benchmark em 7 dimensões de credibilidade (PRESENT/PARTIAL/ABSENT)",
+      "files": [
+        "README.md",
+        "SKILL.md",
+        "patterns/dimension-prompts.md"
+      ],
+      "hashes": {
+        "README.md": "0154727567c7a1d1",
+        "SKILL.md": "c78f47e64e1f55ce",
+        "patterns/dimension-prompts.md": "1c7aa0605ba50514"
+      }
+    },
+    {
+      "name": "claim-check",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/claim-check",
+      "install_to": ".claude/skills/claim-check",
+      "why": "checagem de afirmação: separa o que foi verificado do que foi assumido",
+      "files": [
+        "SKILL.md",
+        "scripts/change.py"
+      ],
+      "hashes": {
+        "SKILL.md": "00bf621e2b1e57c1",
+        "scripts/change.py": "e290c21261d08c58"
+      }
+    },
+    {
+      "name": "repo-health",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/repo-health",
+      "install_to": ".claude/skills/repo-health",
+      "why": "saúde do repositório: o quickstart/README ainda funciona nesta release?",
+      "files": [
+        "SKILL.md"
+      ],
+      "hashes": {
+        "SKILL.md": "6c66c9ee16000e94"
+      }
+    },
+    {
+      "name": "context-health",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/context-health",
+      "install_to": ".claude/skills/context-health",
+      "why": "diagnóstico de contexto: por que o agente perde instruções",
+      "files": [
+        "SKILL.md"
+      ],
+      "hashes": {
+        "SKILL.md": "02c81c3c31bb7f5b"
+      }
+    },
+    {
+      "name": "skill-audit",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/skill-audit",
+      "install_to": ".claude/skills/skill-audit",
+      "why": "auditoria de skills instaladas: conflitos e duplicatas entre raízes",
+      "files": [
+        "SKILL.md",
+        "scripts/audit.py"
+      ],
+      "hashes": {
+        "SKILL.md": "a6f442cca51de043",
+        "scripts/audit.py": "a52162d0b93f4c42"
+      }
+    },
+    {
+      "name": "ssot-check",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/ssot-check",
+      "install_to": ".claude/skills/ssot-check",
+      "why": "fonte única da verdade: audita cópias manuais de um fato canônico (versão, número, path)",
+      "files": [
+        "README.md",
+        "SKILL.md",
+        "examples/cot-production-discovery/discovery-report.md",
+        "examples/cot-production-discovery/proposed-ssot.yaml",
+        "patterns/discovery-prompt.md"
+      ],
+      "hashes": {
+        "README.md": "b7514917179224ad",
+        "SKILL.md": "2f6fb328477766e8",
+        "examples/cot-production-discovery/discovery-report.md": "a2878b8ccb867a3c",
+        "examples/cot-production-discovery/proposed-ssot.yaml": "904639a198978857",
+        "patterns/discovery-prompt.md": "4efe1caff1fa449d"
+      }
+    },
+    {
+      "name": "reconcile",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/reconcile",
+      "install_to": ".claude/skills/reconcile",
+      "why": "deriva entre sessões paralelas: divergência de estado após merges/crashes",
+      "files": [
+        "README.md",
+        "SKILL.md",
+        "scripts/overlap.py"
+      ],
+      "hashes": {
+        "README.md": "ba4ee092c4959fd5",
+        "SKILL.md": "1724476a23723b1d",
+        "scripts/overlap.py": "a400050edb50faaa"
+      }
+    },
+    {
+      "name": "recover",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/recover",
+      "install_to": ".claude/skills/recover",
+      "why": "limpeza de worktrees/branches órfãs de sessões que morreram (read-only por padrão)",
+      "files": [
+        "README.md",
+        "SKILL.md"
+      ],
+      "hashes": {
+        "README.md": "806669a0814eec13",
+        "SKILL.md": "1304d37aa6754e5e"
+      }
+    },
+    {
+      "name": "skill-creator",
+      "source": "https://github.com/conorbronsdon/agent-skills",
+      "license": "MIT",
+      "upstream_ref": "main@9fe396c74fdcf463de04a20c7edfedf996975de7",
+      "vendor_dir": "skills/skill-creator",
+      "install_to": ".claude/skills/skill-creator",
+      "why": "criação de skill nova seguindo o spec vigente (invocation control, argument-hint)",
+      "files": [
+        "README.md",
+        "SKILL.md",
+        "reference.md"
+      ],
+      "hashes": {
+        "README.md": "f873d3cf2660e4ca",
+        "SKILL.md": "4dd6be82f4d18c7b",
+        "reference.md": "d3f9ab250988de08"
       }
     }
   ],
@@ -55,5 +249,16 @@
     "types": "npm run typecheck",
     "build": "npm run build",
     "cycle_digest": "node scripts/gsd/cycle-digest.mjs --write"
+  },
+  "skills_policy": {
+    "_doc": "Conjunto vendorizado é intencional: skills de decisão/avaliação/saúde do repo. Skills de domínio de conteúdo (guest-circuit, angel-diligence, social-preview, interview-prep, content-repurpose) não entram.",
+    "excluded": [
+      "guest-circuit",
+      "angel-diligence",
+      "social-preview",
+      "interview-prep",
+      "content-repurpose"
+    ],
+    "note": "gifs de docs/ não são vendorizados (peso sem função para o agente)"
   }
 }

@@ -152,9 +152,37 @@ oficial do projeto é o `package-lock.json`.
 - [ ] `npm run build` verde
 - [ ] `SUMMARY.md` escrito e `STATE.md` atualizado
 - [ ] `npm run gsd:verify` verde
+- [ ] Dúvida relevante julgada e registrada (`docs/gsd/JULGAMENTO.md`, tier T1/T2) — ou T0 anotado no `STATE.md`
 - [ ] Se mudou contrato público: `plugin.md`/`plugin.en.md`/`README` atualizados no mesmo commit
 
 ---
+
+## 8.0 Julgamento sob dúvida (juízes e avaliações)
+
+Dúvida real se resolve **por escrito**, não por preferência. Doutrina completa: `docs/gsd/JULGAMENTO.md`.
+
+| Tier | Quando | Obrigatório |
+|------|--------|-------------|
+| **T0** | trivial, reversível em minutos | decide + 1 linha em `STATE.md` → `Decisions` |
+| **T1** | relevante, reversível com esforço | rubrica (pesos) + argumento **contra** + próximo passo reversível + gatilho de revisão, em `.planning/decisions/` |
+| **T2** | irreversível/caro (dado, contrato público, release) | T1 + dois juízes adversariais + evidência `arquivo:linha` + plano de reversão |
+
+```bash
+node scripts/gsd/decision.mjs new <slug> --title "..." --tier T1 --review-by AAAA-MM-DD
+node scripts/gsd/decision.mjs check        # frontmatter + 7 seções + revisões vencidas
+```
+
+Juízes disponíveis (skills vendorizadas em `skills/`, instaladas por `npm run gsd:env:install`):
+`decision-review` (decisão ainda se sustenta?), `code-review` (PR sob risco), `eval-integrity`
+(número/benchmark confiável?), `claim-check` (afirmação verificada?), `repo-health`, `context-health`,
+`ssot-check`, `skill-audit`, `reconcile`, `recover`, `session-management`, `skill-creator`.
+
+Regras duras:
+
+- T1/T2 **sem registro = trabalho bloqueado** (o `verify` reprova: check **J1**).
+- Registro sem "argumento mais forte contra" não é julgamento — é confirmação.
+- Toda T1/T2 tem `review_by`; vencida, o digest a coloca em **P1** até ser revisada (manter/ajustar/reverter/coletar evidência).
+- Resultado diferente do previsto **não apaga** o registro: vira adendo datado.
 
 ## 8.1 Injeção contínua do padrão GSD (obrigatório em toda atividade)
 
@@ -162,7 +190,7 @@ O processo não depende de alguém lembrar. Três pontos de injeção, todos com
 
 | Momento | Ação obrigatória | Comando / artefato |
 |---------|------------------|--------------------|
-| **Abrir sessão/atividade** | ler a posição real e as dívidas priorizadas (não o que você lembra) | `node scripts/gsd/bootstrap-env.mjs --check` · `.planning/STATE.md` · `.planning/handoff/HANDOFF.md` |
+| **Abrir sessão/atividade** | verificar o repositório e a instalação, então ler a posição real e as dívidas priorizadas (não o que você lembra) | `npm run gsd:env` · `npm run gsd:verify` · `.planning/STATE.md` · `.planning/handoff/HANDOFF.md` · `node scripts/gsd/decision.mjs check` |
 | **Durante** | decisão tomada é decisão registrada — no mesmo commit | `.planning/STATE.md` → `Decisions` |
 | **Fechar ciclo** | coletar dívidas/pendências, priorizar por impacto × dependência, gravar handoff e abrir issue para o que sobrou | `node scripts/gsd/cycle-digest.mjs --write --issues` |
 | **No PR** | o gate devolve resultado do ciclo + próxima ação priorizada (nada de "confira os checks") | comentário fixo do `pr-gate.yml` |

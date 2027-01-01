@@ -33,12 +33,32 @@ quando você trabalha em vários clones.
 O instalador é **idempotente e comparativo**: copia as skills do vendor e compara por SHA256; se a cópia
 instalada divergir do vendor, o `--check` aponta drift em vez de fingir que está tudo bem.
 
-## 3. Skill vendorizada: `session-management`
+## 3. Skills vendorizadas (12)
 
-**Origem:** [conorbronsdon/agent-skills](https://github.com/conorbronsdon/agent-skills) · licença MIT ·
-`main@9fe396c74fdcf463de04a20c7edfedf996975de7` · vendor em `skills/session-management/`.
+Todas de [conorbronsdon/agent-skills](https://github.com/conorbronsdon/agent-skills) (MIT),
+`main@9fe396c…`, em `skills/<nome>/` → instaladas em `.claude/skills/<nome>/`.
 
-**Por que esta:** é a que trata o problema que nos custou 11 meses de APK — ausência de fechamento de
+| Skill | Para quê (no nosso fluxo) |
+|---|---|
+| `session-management` | ciclo de sessão: start / update / end / today |
+| `decision-review` | juiz de decisão: premissas × previsão × observado, com gatilho de revisão |
+| `code-review` | revisão proporcional ao risco (tiering, revisor independente, achados verificados) |
+| `eval-integrity` | auditoria de avaliação/benchmark em 7 dimensões |
+| `claim-check` | separa afirmação verificada de assumida |
+| `repo-health` | o quickstart/README ainda funciona nesta release? |
+| `context-health` | por que o agente perde instruções |
+| `skill-audit` | conflitos entre instalações de skills |
+| `ssot-check` | cópias manuais de um fato canônico (versão, número, path) |
+| `reconcile` | deriva entre sessões paralelas |
+| `recover` | worktrees/branches órfãs (read-only por padrão) |
+| `skill-creator` | criar skill nova conforme o spec |
+
+Fora do escopo: skills de domínio de conteúdo (`guest-circuit`, `angel-diligence`, `social-preview`,
+`interview-prep`, `content-repurpose`) — registrado em `.github/gsd/environment.json` → `skills_policy`.
+
+### Uso: `session-management`
+
+**Por que esta primeiro:** é a que trata o problema que nos custou 11 meses de APK — ausência de fechamento de
 ciclo. Ela define quatro comandos:
 
 | Comando | O que faz |
@@ -59,6 +79,9 @@ node scripts/gsd/cycle-digest.mjs --issues    # abre/atualiza issue por dívida 
 
 Invocação no agente: `/session-management start|update|end|today` (Claude Code). Em runtimes sem barra
 (Codex, Cursor, Arena), peça "use a skill session-management, seção /end".
+
+Julgamento sob dúvida (juízes e avaliações): ver [`JULGAMENTO.md`](JULGAMENTO.md) — tiers T0/T1/T2,
+rubrica, contra-argumento obrigatório e registro em `.planning/decisions/`.
 
 ## 4. Atualizar a skill (upstream mudou)
 

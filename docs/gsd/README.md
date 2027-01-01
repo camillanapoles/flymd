@@ -49,3 +49,9 @@ O motor (`.claude/`) **não** é versionado: é reinstalável e específico de m
 O ambiente do agente (motor GSD + skills vendorizadas) tem documento e registro próprios:
 [`AMBIENTE.md`](AMBIENTE.md) e `.github/gsd/environment.json`. Verificação:
 `node scripts/gsd/bootstrap-env.mjs --check` (incluso no `npm run gsd:verify`).
+
+## Julgamento e decisões
+
+Dúvida se resolve por escrito: [`JULGAMENTO.md`](JULGAMENTO.md) define tiers (T0/T1/T2), rubrica,
+contra-argumento obrigatório e gatilho de revisão. Registros em `.planning/decisions/`, validados por
+`node scripts/gsd/decision.mjs check` (incluso no `npm run gsd:verify`).
