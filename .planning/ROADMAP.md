@@ -92,7 +92,16 @@ Plans:
   2. Cada extração tem teste de regressão que falha no código antigo e passa no novo (quando tecnicamente viável, com justificativa registrada quando não for)
   3. Tempo de boot medido antes/depois em cada plano, sem regressão acima do limite definido no plano
   4. `npm run build` continua produzindo o mesmo conjunto de chunks manuais
-**Plans**: TBD
+**Plans**: 03-01 … 03-08 executados (extração do laço Mermaid, órfãs, TDZ, `TS18047/7016/2307/2339/2345`)
+
+> **Revisão de continuidade — 2027-01-01** (decisão `DEC-20270101-f3-tipos-vs-extracao-f4`):
+> 03-03…03-08 reduziram a dívida de tipos de **110 → 31** (`−72%`), mas isso **não** é o critério de
+> sucesso desta fase (extrair domínio com teste). Para não violar a regra de segurança da própria fase
+> ("não extrair sem teste"), a ordem passa a ser:
+> **3.9** fechar os códigos de forma (`TS2322/1345/2554/7006`, 23 erros) → **3.10** triar os 8 restantes
+> (bug vs. aceito, documentado) → **Fase 4 antecipada** (rede de testes nos alvos de extração) →
+> **retomar extração** (3.11+) com teste que falha antes e passa depois.
+> Subtrilha de tipos **encerra** em 3.10; o ratchet continua proibido de subir.
 
 ### Phase 4: Rede de testes dos modos e exportadores
 **Goal**: Poder mudar comportamento de edição e exportação com uma rede que acusa regressão, e ter essa rede rodando em todo PR.
@@ -102,7 +111,8 @@ Plans:
   1. Existe teste de regressão cobrindo entrada/saída básica nos três modos, usando o padrão `node --test` + `jsdom` já presente
   2. Exportadores PDF e DOCX têm teste de fumaça verificando estrutura mínima da saída
   3. CI executa `npm test` em pull request e o resultado aparece no PR
-**Plans**: TBD
+**Plans**: TBD — **antecipada parcialmente** (ver revisão de continuidade em Phase 3): a rede de testes
+dos domínios a extrair (editor/abas, I/O de arquivo, exportadores) roda **antes** da extração, não depois.
 
 ### Phase 5: Toolchain e higiene
 **Goal**: Eliminar divergências que hoje fazem "funciona na minha máquina" ser uma resposta válida.

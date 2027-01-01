@@ -247,7 +247,10 @@ export async function showContextMenu(
     menu.style.position = 'fixed'
     menu.style.zIndex = '10000'
 
-    const callbacks = new Map<string, () => void>()
+    // `onClick` pode ser async (`void | Promise<void>`): o mapa devolve `unknown` para que o teste
+    // `typeof result.then === 'function'` continue sendo válido — com `() => void` o TS o considera
+    // sempre falso (TS1345) e a rejeição de promise ficaria sem catch.
+    const callbacks = new Map<string, () => unknown>()
     const idCounter = { value: 0 }
     let menuHtml = ''
 

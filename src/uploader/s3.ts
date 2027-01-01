@@ -264,7 +264,7 @@ export async function uploadImageToS3R2(input: Blob | ArrayBuffer | Uint8Array, 
 
   let bytes: ArrayBuffer
   if (input instanceof Blob) bytes = await input.arrayBuffer()
-  else if (input instanceof Uint8Array) bytes = input.buffer
+  else if (input instanceof Uint8Array) bytes = input.buffer as ArrayBuffer // `ArrayBufferLike` → `ArrayBuffer`
   else bytes = input
 
   const key = await makeKeyFromTemplate(cfg.keyTemplate || '{year}/{month}{fileName}{md5}.{extName}', fileName, contentType, bytes)
