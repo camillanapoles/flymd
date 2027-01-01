@@ -117,9 +117,13 @@ const hookInstalled = () => {
 }
 const prePush = '.git/hooks/pre-push'
 const prePushInstalado = () => existsSync(prePush) && readFileSync(prePush, 'utf8').includes('pre-pr.mjs')
+const postMerge = '.git/hooks/post-merge'
+const postMergeInstalado = () => existsSync(postMerge) && readFileSync(postMerge, 'utf8').includes('post-pr.mjs')
 if (!CI) {
   if (prePushInstalado()) ok('E4b', 'hook pre-push instalado (fecha o ciclo antes do PR)')
   else warn('E4b', 'hook pre-push ausente — rode --install (barra push sem handoff fresco)')
+  if (postMergeInstalado()) ok('E4c', 'hook post-merge instalado (realinha handoff e reabre a sessão)')
+  else warn('E4c', 'hook post-merge ausente — rode --install (ciclo não fecha sozinho após o merge)')
 }
 if (CI) info('E4', 'hook de runtime não é verificado em CI')
 else if (hookInstalled()) ok('E4', `hook SessionStart instalado (${settingsPath})`)
@@ -190,6 +194,25 @@ if (INSTALL) {
     }
   } catch (err) {
     console.warn(`[bootstrap] não consegui instalar o hook pre-push: ${String(err.message).slice(0, 120)}`)
+  }
+
+  // hook post-merge: depois de mesclar, o handoff é realinhado e a abertura roda
+  try {
+    if (!CI) {
+      const postPath = '.git/hooks/post-merge'
+      const corpo = '#!/bin/sh\n# GSD: ao integrar o main mesclado, refaz o handoff e reporta a abertura.\n# Instalado por scripts/gsd/bootstrap-env.mjs --install. Nunca bloqueia o merge.\nexec node scripts/gsd/post-pr.mjs --after-merge --quiet || true\n'
+      const atual = existsSync(postPath) ? readFileSync(postPath, 'utf8') : ''
+      if (atual.includes('post-pr.mjs')) {
+        console.log('[bootstrap] hook post-merge já presente')
+      } else if (atual.trim()) {
+        console.warn(`[bootstrap] ${postPath} já existe e não é nosso — preservado`)
+      } else {
+        writeFileSync(postPath, corpo, { mode: 0o755 })
+        console.log('[bootstrap] hook post-merge → .git/hooks/post-merge')
+      }
+    }
+  } catch (err) {
+    console.warn(`[bootstrap] não consegui instalar o hook post-merge: ${String(err.message).slice(0, 120)}`)
   }
 
   for (const s of skillReport) {

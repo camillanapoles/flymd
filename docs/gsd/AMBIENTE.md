@@ -161,6 +161,37 @@ trabalho → npm run gsd:pr → handoff + digest + lock → gates → commit de 
 Modos: `--check` (nada é escrito), `--pre-push` (modo do git hook: não escreve, **barra o push** com o
 handoff velho), `--json`. `gsd:env:install` instala `.git/hooks/pre-push` → `pre-pr.mjs --pre-push`.
 
+### Retorno do PR (`npm run gsd:post-pr`)
+
+O ciclo **não termina no merge**: quando `origin/main` avança, o handoff nasce obsoleto. O hook
+`post_pr` (`scripts/gsd/post-pr.mjs`) fecha a volta:
+
+```
+merge do PR → fetch + merge origin/main → refaz handoff + lock → commit de governança
+            → push da sincronização → roda a abertura (session-start) sobre o estado novo
+```
+
+| Passo | O que faz |
+|---|---|
+| `sync-main` | `git fetch` + `git merge origin/main` (reporta `antes → depois`; conflito vira bloqueio com instrução) |
+| `handoff` | `cycle-digest --write` — o snapshot passa a apontar para o código mesclado |
+| `commit-governanca` | commita só `.planning/` e `.github/gsd/` (`chore(gsd): ciclo pós-merge`) |
+| `handoff-fresco` | reconfere o snapshot novo |
+| `push` | empurra a sincronização (`--no-push` desliga) |
+| `session-start` | roda a abertura completa — a sessão **já nasce** com a memória certa |
+
+Modos: `--after-merge` (git hook `post-merge`: só realinha e reporta **uma linha**, nunca bloqueia),
+`--no-push`, `--quiet`, `--json`. `gsd:env:install` instala `.git/hooks/post-merge` → `post-pr.mjs --after-merge --quiet`.
+
+### Ciclo completo, em uma figura
+
+```
+        ┌────────────── npm run gsd:pr ──────────────┐        ┌──── npm run gsd:post-pr ────┐
+trabalho ─→ handoff + gates + commit governança ─→ push ─→ PR ─→ merge ─→ sync main + handoff ─→ abertura
+                 ↑                                                                                  │
+                 └──────────────────── hook `memory` da sessão seguinte lê este handoff ←───────────┘
+```
+
 ### Relatório com afirmação reproduzível (`repro-check`)
 
 `.planning/reports/*.md` que se declara com `<!-- repro: required -->` passa a ser cobrado:
