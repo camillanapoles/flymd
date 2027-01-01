@@ -278,22 +278,23 @@
         "why": "artefatos e gates do GSD"
       },
       {
+        "id": "memory",
+        "builtin": "memory",
+        "blocking": true,
+        "always_show": true,
+        "why": "memória do projeto: handoff (fresco vs. código) + relatório do APK reprodutível + codebase + roadmap + todos"
+      },
+      {
         "id": "decisions",
         "cmd": "node scripts/gsd/decision.mjs check",
         "blocking": false,
         "why": "julgamentos abertos ou revisão vencida"
       },
       {
-        "id": "handoff",
-        "builtin": "handoff",
-        "blocking": false,
-        "why": "handoff do ciclo existir e estar fresco"
-      },
-      {
         "id": "divergence",
-        "cmd": "if [ \"$(git rev-parse --is-shallow-repository)\" = true ]; then git fetch --unshallow --no-tags origin >/dev/null 2>&1 || true; fi; git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main +refs/heads/fork/android:refs/remotes/origin/fork/android >/dev/null 2>&1 || true; node scripts/ci/divergence.mjs",
+        "cmd": "git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main +refs/heads/fork/android:refs/remotes/origin/fork/android >/dev/null 2>&1 || true; node scripts/ci/divergence.mjs",
         "blocking": false,
-        "why": "distância entre main e a trilha Android (faz unshallow/fetch quando necessário)"
+        "why": "distância entre main e a trilha Android"
       },
       {
         "id": "repo",
@@ -315,6 +316,13 @@
       "types": "npm run typecheck",
       "build": "npm run build",
       "cycle_digest": "node scripts/gsd/cycle-digest.mjs --write"
+    },
+    "pre_pr": {
+      "_doc": "Hook de pré-submissão de PR: `npm run gsd:pr` (scripts/gsd/pre-pr.mjs). Regenera o handoff — que é o que alimenta o hook de abertura (`memory`).",
+      "cmd": "node scripts/gsd/pre-pr.mjs",
+      "git_hook": ".git/hooks/pre-push",
+      "git_hook_cmd": "node scripts/gsd/pre-pr.mjs --pre-push",
+      "note": "instalado por bootstrap-env --install; em modo --pre-push não escreve nada, só barra push com handoff desatualizado"
     }
   }
 }

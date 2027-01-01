@@ -119,10 +119,53 @@ processo está ativo quando ele não está**.
 |---|---|---|
 | `env` | motor GSD + 12 skills instalados, Node, dependências, hook de runtime | **sim** |
 | `governance` | artefatos, gates, ambiente e decisões (`verify.mjs`) | **sim** |
+| `memory` | **memória do projeto**: handoff descreve o código atual? relatório do APK reprodutível? `codebase/` 7 docs? `ROADMAP` fases? `todos/pending`? | **sim** |
 | `decisions` | decisões abertas / revisão vencida (`decision.mjs check`) | não |
-| `handoff` | `.planning/handoff/HANDOFF.md` existe e tem ≤ 7 dias | não |
 | `divergence` | distância `main` × `fork/android` (faz fetch/unshallow quando falta ref) | não |
 | `repo` | branch atual, worktree limpo, commits não enviados | não |
+
+O hook `memory` não só confere: ele **entrega o estado** na abertura —
+
+```
+✅ memory
+    handoff: ✅ handoff descreve o código atual (HEAD 0b12d20e)
+    relatório APK: ✅ todas as afirmações com comando de reprodução (R1…Rn)
+    codebase: ✅ 7/7 documentos · CONCERNS com 2 risco(s) P1
+    roadmap: ✅ 7 fase(s) · próximas: 1: Fundação de governança GSD | …
+    todos: ✅ 1 pendente(s) · topo: 2026-12-29-android-track.md
+```
+
+"Handoff fresco" **não é idade do arquivo**: o digest grava `Snapshot: HEAD <sha>` e o check compara
+esse sha com `HEAD`; qualquer commit em `src/`, `src-tauri/`, `package.json` ou workflows invalida —
+commitar o próprio handoff não invalida. É isso que impede a sessão de começar com memória de um
+código que já não existe (`scripts/gsd/handoff-state.mjs`).
+
+### Fechamento antes do PR (`npm run gsd:pr`)
+
+O hook `pre_pr` (`scripts/gsd/pre-pr.mjs`) **gera o que a abertura consome**:
+
+```
+trabalho → npm run gsd:pr → handoff + digest + lock → gates → commit de governança → push → PR
+                                                                    ↓
+                                        hook `memory` da próxima sessão (handoff fresco)
+```
+
+| Passo | O que faz |
+|---|---|
+| `branch` / `worktree` / `commits` | recusa `main`, código não commitado, PR sem commit |
+| `handoff-gerado` | roda `cycle-digest --write` + `blocks --lock` |
+| `handoff-fresco` | confere o `Snapshot: HEAD` contra o código |
+| `verify` / `decisions` / `repro` | os mesmos gates do CI, antes de abrir PR |
+| `commit-governanca` | commita **só** `.planning/` e `.github/gsd/` (`chore(gsd): fechamento de ciclo`) |
+
+Modos: `--check` (nada é escrito), `--pre-push` (modo do git hook: não escreve, **barra o push** com o
+handoff velho), `--json`. `gsd:env:install` instala `.git/hooks/pre-push` → `pre-pr.mjs --pre-push`.
+
+### Relatório com afirmação reproduzível (`repro-check`)
+
+`.planning/reports/*.md` que se declara com `<!-- repro: required -->` passa a ser cobrado:
+cada afirmação cita `R<n>`, cada `R<n>` tem linha `| **R<n>** | comando | saída esperada |`, e
+`R<n>` órfão (definido e não citado) também é erro. Roda no hook `memory` e no `verify` (E9).
 
 Saída: `0 falha bloqueante` libera a sessão; hook bloqueante falhando retorna exit 1 e diz o comando de
 correção. `--quiet` (usado pelo runtime) imprime **uma linha**; `--json` serve ao tooling;
