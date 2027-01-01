@@ -27,4 +27,5 @@ Não refatorar por estética. Cada incremento precisa ser **verificável sem tes
 | 3.2 | triar referências órfãs (`_extGlobalOrder`, `_wysiwygAnchors`, `buildAnchors`, `_nudgedCaretForThisRender`, `handleInput`, `notifySelectionChangeForPlugins`, `revertAllPreviews`) | `TS2304` — nome não existe no módulo | baixo, mas exige ler cada sítio |
 | 3.3 | corrigir TDZ das funções de plugin (`installPluginFromGit`, `activatePlugin`…) | `TS2448/2454` em `main.ts:10705-10713` | **feito** 2027-01-01 — 110→100, `TS2448/2454` zerados (`03-03-SUMMARY.md`) |
 | 3.4 | `TS18047` (21): guardas de `null` no caminho de arquivo/salvamento | possivelmente `null` | médio (mexe em fluxo real) |
-| 3.5 | extrair módulos coesos de `main.ts` (I/O de arquivo, abas, exportação) | 11k linhas | alto — só com teste antes |
+| 3.5 | `TS7016` (11): imports sem declaração | `@types/*` ausente + subcaminhos sem `.d.ts` | **feito** 2027-01-01 — 77→60 (`03-05-SUMMARY.md`) |
+| 3.6 | extrair módulos coesos de `main.ts` (I/O de arquivo, abas, exportação) | 11k linhas | alto — só com teste antes |
