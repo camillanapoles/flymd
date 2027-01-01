@@ -323,6 +323,13 @@
       "git_hook": ".git/hooks/pre-push",
       "git_hook_cmd": "node scripts/gsd/pre-pr.mjs --pre-push",
       "note": "instalado por bootstrap-env --install; em modo --pre-push não escreve nada, só barra push com handoff desatualizado"
+    },
+    "post_pr": {
+      "_doc": "Hook de pós-retorno de PR: `npm run gsd:post-pr` (scripts/gsd/post-pr.mjs). Sincroniza o main mesclado, refaz o handoff e roda a abertura (`session-start`) — o ciclo termina na abertura seguinte, não no merge.",
+      "cmd": "node scripts/gsd/post-pr.mjs",
+      "git_hook": ".git/hooks/post-merge",
+      "git_hook_cmd": "node scripts/gsd/post-pr.mjs --after-merge --quiet || true",
+      "note": "instalado por bootstrap-env --install; o hook git nunca bloqueia o merge, só realinha o handoff e avisa"
     }
   }
 }
