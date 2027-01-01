@@ -932,16 +932,19 @@ function updateFirstLinkLabel(oldLabel: string, newLabel: string, href: string) 
     const schema = st.schema as any
     const linkType = schema?.marks?.link
     if (!linkType) return
-    let target: { from: number, to: number, node: any } | null = null
+    // A atribuição acontece dentro do callback de `descendants`: o CFA não a enxerga e o TS
+    // consideraria `target` sempre `null`. Coletar num array é o mesmo efeito, tipado.
+    const achados: Array<{ from: number, to: number, node: any }> = []
     st.doc.descendants((node: any, pos: number) => {
       if (!node?.isText) return true
       const text = String(node.text || '')
       if (text !== oldLabel) return true
       const hasLink = (node.marks || []).some((m: any) => m.type === linkType && String(m.attrs?.href || '') === href)
       if (!hasLink) return true
-      target = { from: pos, to: pos + text.length, node }
+      achados.push({ from: pos, to: pos + text.length, node })
       return false
     })
+    const target = achados[0]
     if (!target) return
     // 提取现有 link mark 的属性
     const targetNode = target.node
