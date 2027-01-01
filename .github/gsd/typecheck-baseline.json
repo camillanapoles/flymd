@@ -2,12 +2,11 @@
   "_doc": "Baseline de erros de `tsc --noEmit`. Regravado com `node scripts/ci/typecheck-guard.mjs --update`. A dívida só pode descer.",
   "measured_at": "2027-01-01",
   "tsc": "Version 5.9.3",
-  "total": 60,
+  "total": 52,
   "by_code": {
     "TS2339": 10,
     "TS2345": 10,
     "TS2322": 8,
-    "TS2307": 8,
     "TS1345": 6,
     "TS2554": 5,
     "TS7006": 4,
@@ -21,12 +20,11 @@
     "TS2416": 1
   },
   "by_file": {
-    "src/main.ts": 26,
+    "src/main.ts": 22,
     "src/wysiwyg/v2/index.ts": 7,
-    "src/extensions/pluginHost.ts": 6,
+    "src/extensions/pluginHost.ts": 4,
     "src/core/htmlPasteImages.ts": 2,
     "src/extensions/webdavSync.ts": 2,
-    "src/ui/aboutOverlay.ts": 2,
     "src/ui/contextMenus.ts": 2,
     "src/uploader/s3.ts": 2,
     "src/exporters/pdf.ts": 1,
@@ -35,10 +33,10 @@
     "src/extensions/speechTranscribe.ts": 1,
     "src/i18n.ts": 1,
     "src/modes/sourceLineNumbers.ts": 1,
+    "src/ui/aboutOverlay.ts": 1,
     "src/uploader/imgla.ts": 1,
     "src/uploader/manualImageUpload.ts": 1,
     "src/wysiwyg/v2/plugins/highlight.ts": 1,
-    "src/wysiwyg/v2/plugins/math.ts": 1,
     "src/wysiwyg/v2/plugins/mermaid.ts": 1
   }
 }
