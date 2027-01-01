@@ -1,8 +1,8 @@
 {
   "_doc": "Baseline de erros de `tsc --noEmit`. Regravado com `node scripts/ci/typecheck-guard.mjs --update`. A dívida só pode descer.",
-  "measured_at": "2026-12-31",
+  "measured_at": "2027-01-01",
   "tsc": "Version 5.9.3",
-  "total": 110,
+  "total": 100,
   "by_code": {
     "TS18047": 21,
     "TS2345": 12,
@@ -13,8 +13,6 @@
     "TS2307": 8,
     "TS1345": 6,
     "TS2554": 5,
-    "TS2448": 5,
-    "TS2454": 5,
     "TS2769": 2,
     "TS7053": 2,
     "TS1355": 1,
@@ -26,7 +24,7 @@
     "TS2416": 1
   },
   "by_file": {
-    "src/main.ts": 52,
+    "src/main.ts": 42,
     "src/extensions/extensionsPanel.ts": 13,
     "src/wysiwyg/v2/index.ts": 7,
     "src/extensions/pluginHost.ts": 6,
