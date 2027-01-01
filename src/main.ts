@@ -10697,28 +10697,8 @@ function bindEvents() {
 
     // 尝试初始化存储（确保完成后再加载扩展，避免读取不到已安装列表）
     await initStore()
-    // 初始化扩展管理面板宿主（依赖 store 等全局状态）
-    try {
-      initExtensionsPanel({
-        getStore: () => store,
-        pluginNotice,
-        showError,
-        confirmNative: (message: string) => confirmNative(message),
-        openUploaderDialog,
-        openWebdavSyncDialog,
-        getWebdavSyncConfig,
-        openInBrowser,
-        installPluginFromGit,
-        installPluginFromLocal,
-        activatePlugin,
-        deactivatePlugin,
-        getActivePluginModule: (id: string) => pluginHost.getActivePluginModule(id),
-        coreAiExtensionId: CORE_AI_EXTENSION_ID,
-        markCoreExtensionBlocked: (id: string) => markCoreExtensionBlocked(store, id),
-        removePluginDir: (dir: string) => removePluginDir(dir),
-        openPluginSettings,
-      })
-    } catch {}
+    // 初始化扩展管理面板宿主（依赖 store 与模块末尾创建的插件运行时 —— 见 initExtensionsPanelHost）
+    await initExtensionsPanelHost()
     await maybeAutoImportPortableBackup()
     const compact = isCompactTitlebarEnabled()
     const [layout, side, docked] = await Promise.all([
@@ -11159,6 +11139,42 @@ const {
   removePluginDir,
   loadAndActivateEnabledPlugins,
 } = pluginRuntime
+
+/**
+ * 初始化扩展管理面板宿主。
+ *
+ * 这些回调（`installPluginFromGit`, `activatePlugin`, …）só existem depois de `initPluginRuntime`
+ * e da desestruturação acima. Chamá-los de dentro do IIFE de boot (que roda antes, na avaliação do
+ * módulo) caía em TDZ: `TS2448/TS2454` — e o `catch {}` silencioso escondia o `ReferenceError`, então
+ * o painel simplesmente não recebia o host. Aqui a ordem é explícita: o boot faz `await` desta função,
+ * que só resolve quando o módulo terminou de avaliar.
+ */
+async function initExtensionsPanelHost(): Promise<void> {
+  try {
+    initExtensionsPanel({
+      getStore: () => store,
+      pluginNotice,
+      showError,
+      confirmNative: (message: string) => confirmNative(message),
+      openUploaderDialog,
+      openWebdavSyncDialog,
+      getWebdavSyncConfig,
+      openInBrowser,
+      installPluginFromGit,
+      installPluginFromLocal,
+      activatePlugin,
+      deactivatePlugin,
+      getActivePluginModule: (id: string) => pluginHost.getActivePluginModule(id),
+      coreAiExtensionId: CORE_AI_EXTENSION_ID,
+      markCoreExtensionBlocked: (id: string) => markCoreExtensionBlocked(store, id),
+      removePluginDir: (dir: string) => removePluginDir(dir),
+      openPluginSettings,
+    })
+  } catch (e) {
+    // não engolir: se o host não registrar, "instalar do Git" e "ativar" falham sem aviso
+    console.warn('[startup] 扩展面板初始化失败:', e)
+  }
+}
 
 // ASP：提供给文件树使用的“额外后缀展示配置”查询入口（避免在 fileTree.ts 中直接依赖插件运行时）
 try {
