@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2027-01-02T00:41:58.106Z",
+  "generated_at": "2027-01-02T00:44:50.290Z",
   "source": {
     "base": "origin/main",
     "head": "HEAD"
@@ -14,8 +14,8 @@
   },
   "blocks": {
     "governance": {
-      "digest": "083abe82fb53f8b60f99494a5af520996c6635b3f5dc8d24d7027cc89fdda677",
-      "effective_digest": "fc01542e6973df4682999de784ddc55aa46436773ac56f58dec11b5ffbd03ae0",
+      "digest": "d8a28ad20e61d4074dc268521a7395b22f733a567114e5a9683dba4ecde23a8a",
+      "effective_digest": "c678e9c35587fad10f13968c69eb45567b1eba77bef4546db443754a78d9e4bc",
       "files": 121
     },
     "toolchain": {

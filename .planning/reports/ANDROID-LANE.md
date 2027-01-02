@@ -42,6 +42,38 @@ Top da superfície de conflito (commits em cada lado desde a separação):
 Os outros 48 arquivos da interseção têm poucos commits de cada lado — conflito previsível e barato.
 **O custo do catch-up está concentrado em 4 arquivos** (`src/main.ts`, `style.css`, `tauri.conf.json`, `package.json`).
 
+## 2.1 Medição de 2027-01-02: merge de teste (não estimativa)
+
+Até aqui o catch-up era descrito por estimativa ("~5 arquivos" na onda 1). Medido com worktree de
+`origin/fork/android` (`1a784af2`) e `git merge --no-commit origin/main`:
+
+| Métrica | Valor |
+|---|---|
+| Separação | `809cb5da` (2025-12-24) |
+| `main` ausente no Android (`behind`) | **388 commits** |
+| Commits próprios do Android (`ahead`) | 141 |
+| Arquivos tocados dos dois lados | 57 |
+| **Arquivos que conflitam** | **38** |
+| **Hunks de conflito** | **197** |
+| `src/main.ts` | 8.858 linhas de diferença · **36 hunks** em 15.388 linhas |
+
+Consequência direta: **um merge único não existe** — 38 arquivos em conflito não se revisam numa sentada,
+e `src/main.ts` sozinho tem 36 hunks. O runbook por ondas (§5) deixa de ser preferência e passa a ser o
+caminho medido.
+
+### Distribuição dos conflitos por onda (mesmo merge, mesmos números)
+
+| Onda | Arquivos em conflito | Hunks (topo) |
+|---|---:|---|
+| 0. Fundação (governança) | **0** | — (Android não tem `.planning/`, entra como adição) |
+| 1. Núcleo (`src/core`, `src/utils`, `src/modes`, `src/tabs`) | **6** | `webdavSync` 12 · `fileTree` 10 · `print` 5 · `imageUpload` 3 |
+| 2. UI/estilos (`src/ui`, `src/windows`, `src/extensions`, `src/wysiwyg`, `public/plugins`) | **20** | `s3-gallery` 38 · `editor-enhancer` 24 · `style.css` 11 · `i18n` 7 · `dialog` 6 |
+| 3. Hotspot (`src/main.ts`) | **1** | **36 hunks** — onda de revisão linha a linha |
+| 4. Toolchain (`package.json`, `Cargo.*`, `tauri.conf.json`, `.gitignore`, `index.json`, `src/uploader`) | **11** | lockfiles (`package-lock.json`/`Cargo.lock`) e `tauri.conf.json` |
+
+Leitura: as ondas 1 e 0 são baratas (6 arquivos e adição pura); a onda 2 é a maior em **contagem**; a onda 3
+é a maior em **risco**. A ordem do §5 continua válida — o que muda é que agora cada onda tem número.
+
 ## 3. Lacuna funcional: o que a `main` tem e o Android não
 
 40 arquivos em `src/` existem só na `main`. Em termos de funcionalidade:
@@ -83,13 +115,13 @@ O Android também nunca adotou `tsc && vite build` (lá o build é **só** `vite
 
 Ondas, cada uma com PR próprio e gate verde. Ordem definida por risco de conflito, não por gosto:
 
-| Onda | Conteúdo | Racional |
+| Onda | Conteúdo | Conflitos medidos (2027-01-02) |
 |------|----------|----------|
-| **0. Fundação** | governança GSD portada (este handoff), `engines`/typecheck medidos, build Android reproduzível em CI | sem baseline não se mede regressão |
-| **1. Núcleo** | `src/core/**`, `src/utils/**`, `src/modes/**`, `src/tabs/**` (arquivos que a trilha Android quase não tocou) | conflito baixo, ganho alto |
-| **2. UI e estilos** | `src/ui/**`, `src/windows/**`, `src/style.css` → extrair o que é mobile para `src/mobile.css` antes de mesclar | evita misturar folhas de estilo |
-| **3. Hotspot** | `src/main.ts` — merge assistido, com `src/main.ts` da `main` como base e reaplicação só dos hooks mobile | o único merge que exige revisão linha a linha |
-| **4. Toolchain** | `package.json`, `tsconfig`, `tauri.conf.json`, `Cargo.*`, `src-tauri/gen` → adotar `tsc && vite build` + vitest | fecha a lacuna de typecheck/testes |
+| **0. Fundação** | governança GSD portada (este handoff), `engines`/typecheck medidos, build Android reproduzível em CI | **0** — adição pura, destrava a medição |
+| **1. Núcleo** | `src/core/**`, `src/utils/**`, `src/modes/**`, `src/tabs/**` (arquivos que a trilha Android quase não tocou) | **6 arquivos** (`webdavSync` 12 hunks, `fileTree` 10) |
+| **2. UI e estilos** | `src/ui/**`, `src/windows/**`, `src/style.css` → extrair o que é mobile para `src/mobile.css` antes de mesclar | **20 arquivos** (maior contagem: plugins 38+24 hunks, `style.css` 11) |
+| **3. Hotspot** | `src/main.ts` — merge assistido, com `src/main.ts` da `main` como base e reaplicação só dos hooks mobile | **1 arquivo / 36 hunks** — maior risco, por último entre os de código |
+| **4. Toolchain** | `package.json`, `tsconfig`, `tauri.conf.json`, `Cargo.*`, `src-tauri/gen` → adotar `tsc && vite build` + vitest | **11 arquivos** (lockfiles e `tauri.conf.json`) — exige regerar lock, não resolver à mão |
 | **5. Release** | `android-v0.2.0` (assinado por tag), checklist de device | prova de que a trilha voltou a entregar |
 
 Comandos da onda (exemplo, onda 1):
