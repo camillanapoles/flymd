@@ -27,7 +27,7 @@ extração de `main.ts` (3.11) fica **atrás** desta fase: não se move código 
 | # | Alvo | Onde vive hoje | Risco |
 |---|---|---|---|
 | 4.1 | links do preview (decodificar/limpar/normalizar caminho, `file://`, âncoras) | `main.ts:1610-1700` | baixo — **feito** (`04-01-SUMMARY.md`) |
-| 4.2 | caminho do documento (dir pai, nome, extensão markdown, título) | `main.ts:5354-5370` | baixo |
+| 4.2 | caminho do documento (dir pai, nome, extensão markdown) | `main.ts:5278-5294` | baixo — **feito** (`04-02-SUMMARY.md`) |
 | 4.3 | fumaça dos exportadores (estrutura mínima de HTML/PDF/DOCX) | `src/exporters/*` | médio — pdf exige DOM/canvas |
 | 4.4 | abas / biblioteca (contratos de estado já parcialmente cobertos) | `main.ts`, `src/tabs/*` | médio |
 | 4.5 | entrada do editor (pares, listas, auto-completar) | `main.ts` (~8,5k) | alto — só com jsdom |
