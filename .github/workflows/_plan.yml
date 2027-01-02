@@ -41,6 +41,7 @@ jobs:
   plan:
     name: plan · blocos e matriz
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
       matrix: ${{ steps.blocks.outputs.matrix }}
       run: ${{ steps.blocks.outputs.run }}
@@ -52,7 +53,7 @@ jobs:
       fingerprint: ${{ steps.blocks.outputs.fingerprint }}
     steps:
       - name: Checkout (histórico completo para o diff)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ref v4
         with:
           fetch-depth: 0
 
@@ -62,7 +63,7 @@ jobs:
             "+refs/heads/${{ inputs.base_ref }}:refs/remotes/origin/${{ inputs.base_ref }}"
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # ref v4
         with:
           node-version: ${{ inputs.node_version }}
 

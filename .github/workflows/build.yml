@@ -23,18 +23,19 @@ jobs:
             arch: universal
 
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ref v4
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # ref v4
         with:
           node-version: 20
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # branch stable (head em 2027-01-02)
         with:
           targets: ${{ startsWith(matrix.platform, 'macos-') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
@@ -132,7 +133,7 @@ jobs:
           fi
       - name: Upload DMG workdir on failure
         if: failure() && startsWith(matrix.platform, 'macos-')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ref v4
         with:
           name: dmg-workdir-${{ matrix.arch }}
           path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/
@@ -169,7 +170,7 @@ jobs:
 
       - name: Upload artifacts (Windows Portable)
         if: matrix.os == 'Windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ref v4
         with:
           name: flymd-${{ matrix.os }}-${{ matrix.arch }}-portable
           path: src-tauri/target/release/bundle/portable/*.zip
@@ -177,7 +178,7 @@ jobs:
 
       - name: Upload artifacts (Windows)
         if: matrix.os == 'Windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ref v4
         with:
           name: flymd-${{ matrix.os }}-${{ matrix.arch }}
           path: |
@@ -186,7 +187,7 @@ jobs:
 
       - name: Upload artifacts (Linux)
         if: matrix.platform == 'ubuntu-22.04'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ref v4
         with:
           name: flymd-${{ matrix.os }}-${{ matrix.arch }}
           path: |
@@ -196,7 +197,7 @@ jobs:
 
       - name: Upload artifacts (macOS)
         if: startsWith(matrix.platform, 'macos-')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ref v4
         with:
           name: flymd-${{ matrix.os }}-${{ matrix.arch }}
           path: |
@@ -209,15 +210,16 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout release notes
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ref v4
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # ref v4
 
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # ref v1
         with:
           files: |
             flymd-Windows-x64/**/*

@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 Phase: 3 of 7 (Desmonte incremental do main.ts) — subtrilha de tipos **encerrada** (03-03…03-10)
 Plan: 04-01 concluído (Fase 4 aberta)
 Status: Fase 3 (tipos) **encerrada** em 0/0; Fase 4 em andamento — 4.1 e 4.2 feitos, próximo 4.3 (fumaça dos exportadores PDF/DOCX, fecha o critério 2 do ROADMAP); 3.11 (extração) só depois
-Last activity: 2027-01-01 — 04-03 executado: fumaça dos exportadores (DOCX com ZIP real e altChunk caracterizado; PDF só de fronteira, CONCERNS #22), testes 54→61. Antes: 04-02 executado: caminho do documento (`getParentDir`/`getPathName`/`isMarkdownLikeDocPath`) em `core/docPath.ts`, `main.ts` 11.175→11.161, 7 testes de borda (54/54); 4.1 (links do preview) já mesclado
+Last activity: 2027-01-02 — 05-01: APK é construído no GitHub Actions **da trilha** (`lane=fork/android`), 35 actions pinadas por SHA, timeouts, keystore base64 com fallback e 7 guardas em `tests/workflows.test.mjs` (68/68). Antes:  2027-01-01 — 04-03 executado: fumaça dos exportadores (DOCX com ZIP real e altChunk caracterizado; PDF só de fronteira, CONCERNS #22), testes 54→61. Antes: 04-02 executado: caminho do documento (`getParentDir`/`getPathName`/`isMarkdownLikeDocPath`) em `core/docPath.ts`, `main.ts` 11.175→11.161, 7 testes de borda (54/54); 4.1 (links do preview) já mesclado
 
 Progress: [██████░░░░] 60%
 

@@ -1,126 +1,241 @@
-name: Android Build
+name: Android · APK (lane)
+
+# O APK nasce **no GitHub Actions**, não na máquina do dev: esta sandbox (e a maioria dos PRs) não tem
+# Rust, Java nem Android SDK. O workflow builda a **trilha** (`fork/android`) diretamente, sem precisar
+# que a `main` contenha o código mobile.
+#
+# Referência de práticas: github/awesome-copilot › instructions/github-actions-ci-cd-best-practices
+# (actions pinadas por SHA, `permissions` mínimo, cache por `hashFiles`, `fetch-depth: 1`, `retention-days`).
 
 on:
-  # 仅手动触发构建（禁用自动触发）
   workflow_dispatch:
     inputs:
+      lane:
+        description: 'Branch da trilha a buildar'
+        required: true
+        default: 'fork/android'
+        type: string
       build_type:
-        description: '构建类型'
+        description: 'debug (sem assinatura) ou release (exige keystore nos secrets)'
         required: true
         default: 'debug'
         type: choice
-        options:
-          - debug
-          - release
+        options: [debug, release]
+      ref:
+        description: 'Commit/tag opcional (vazio = HEAD da lane)'
+        required: false
+        type: string
+  push:
+    tags:
+      - 'android-v*'
+
+# Menor privilégio: build só lê o repositório; a permissão de escrita existe apenas no job de release.
+permissions:
+  contents: read
+
+# Dois builds da mesma lane não competem por runner nem se atropelam no cache.
+concurrency:
+  group: android-${{ github.event.inputs.lane || github.ref_name }}-${{ github.event.inputs.build_type || 'debug' }}
+  cancel-in-progress: true
 
 env:
-  TAURI_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
-  TAURI_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
+  LANE: ${{ github.event.inputs.lane || 'fork/android' }}
+  BUILD_TYPE: ${{ github.event.inputs.build_type || 'debug' }}
+  NDK_VERSION: '26.1.10909125'
+  NODE_VERSION: '20'
 
 jobs:
-  build-android:
+  apk:
+    name: APK · ${{ github.event.inputs.build_type || 'debug' }}
     runs-on: ubuntu-latest
-
+    timeout-minutes: 60
     steps:
-      - name: Checkout 代码
-        uses: actions/checkout@v4
-
-      - name: 设置 Node.js
-        uses: actions/setup-node@v4
+      - name: Checkout da trilha
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # ref v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          ref: ${{ github.event.inputs.ref || github.event.inputs.lane || 'fork/android' }}
+          fetch-depth: 1
+          lfs: false
 
-      - name: 设置 Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+      - name: Contexto do build (vai para o resumo do job)
+        run: |
+          {
+            echo "### Android · $BUILD_TYPE"
+            echo ""
+            echo "| item | valor |"
+            echo "|---|---|"
+            echo "| lane | \`$LANE\` |"
+            echo "| commit | \`$(git rev-parse HEAD)\` |"
+            echo "| run | [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # ref v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # Cache manual (e não `cache: npm`): a trilha não versiona `package-lock.json`, e o cache
+      # automático do setup-node falha quando não há lockfile para hashear.
+      - name: Cache npm
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # ref v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json', '**/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+      - name: Rust + targets Android
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # branch stable (head em 2027-01-02)
         with:
           toolchain: stable
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
 
-      - name: 安装 Rust Android 工具链
-        run: |
-          rustup target add aarch64-linux-android
-          rustup target add armv7-linux-androideabi
-          rustup target add x86_64-linux-android
-          rustup target add i686-linux-android
-
-      - name: 设置 Java 17
-        uses: actions/setup-java@v4
+      - name: Cache Rust (target/ + ~/.cargo)
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ref v2
         with:
-          distribution: 'temurin'
+          workspaces: src-tauri -> target
+          key: ${{ env.LANE }}-android
+
+      - name: Java 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # ref v4
+        with:
+          distribution: temurin
           java-version: '17'
 
-      - name: 设置 Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # ref v3
 
-      - name: 安装 Android NDK
+      - name: NDK ${{ env.NDK_VERSION }}
         run: |
-          echo "y" | sdkmanager "ndk;26.1.10909125"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
-          echo "NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;$NDK_VERSION" "platform-tools"
+          {
+            echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION"
+            echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION"
+          } >> "$GITHUB_ENV"
 
-      - name: 安装依赖
-        run: npm install
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # ref v3
 
-      - name: 初始化 Tauri Android 项目
+      - name: Dependências web
         run: |
-          npm install -g @tauri-apps/cli
-          npx tauri android init || echo "Android project already initialized"
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 
-      - name: 构建前端
-        run: npm run build
+      - name: Projeto Android do Tauri (se ainda não existir)
+        run: |
+          if [ -d src-tauri/gen/android ]; then
+            echo "src-tauri/gen/android já existe nesta lane"
+            exit 0
+          fi
+          # `--ci` evita prompts interativos nas versões que o suportam; se a flag não existir na
+          # versão fixada pela lane, o `||` roda a forma canônica em vez de quebrar o build.
+          npx --no-install tauri android init --ci || npx --no-install tauri android init
 
-      - name: 构建 Android APK (Debug)
-        if: ${{ github.event.inputs.build_type == 'debug' || github.event.inputs.build_type == '' }}
-        run: npx tauri android build --debug
+      # Assinatura: o keystore nunca é versionado. Sem os secrets, o build de release sai **não assinado**
+      # e o job avisa — em vez de falhar no meio ou (pior) publicar um APK que ninguém consegue instalar.
+      - name: Keystore (só release, se os secrets existirem)
+        if: ${{ env.BUILD_TYPE == 'release' }}
         env:
-          JAVA_HOME: ${{ env.JAVA_HOME }}
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          NDK_HOME: ${{ env.NDK_HOME }}
-
-      - name: 构建 Android APK (Release)
-        if: ${{ github.event.inputs.build_type == 'release' }}
-        run: npx tauri android build --release
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME }}
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          NDK_HOME: ${{ env.NDK_HOME }}
-          KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_PATH }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "${KEYSTORE_BASE64}" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 ausente — o APK de release sairá NÃO ASSINADO"
+            exit 0
+          fi
+          KS="$RUNNER_TEMP/release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          cat > src-tauri/gen/android/keystore.properties <<EOF
+          storeFile=$KS
+          storePassword=${KEYSTORE_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PASSWORD}
+          EOF
+          echo "::add-mask::${KEYSTORE_PASSWORD}"
+          echo "::add-mask::${KEY_PASSWORD}"
 
-      - name: 上传 APK 产物 (Debug)
-        if: ${{ github.event.inputs.build_type == 'debug' || github.event.inputs.build_type == '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: flymd-android-debug
-          path: src-tauri/gen/android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+      - name: Build do APK
+        run: |
+          set -euo pipefail
+          # `--debug`/`--release` são canônicos. `--apk` só entra se a CLI instalada o anunciar:
+          # em vez de fixar uma suposição sobre a versão da lane, o workflow pergunta ao próprio CLI
+          # e registra a resposta no resumo do job (a saída roda, não o palpite).
+          HELP=$(npx --no-install tauri android build --help 2>&1 || true)
+          echo "${HELP}" | sed -n '1,40p' > "$RUNNER_TEMP/tauri-build-help.txt"
+          FLAGS=()
+          if [ "$BUILD_TYPE" = "release" ]; then FLAGS+=(--release); else FLAGS+=(--debug); fi
+          if grep -q -- '--apk' <<< "${HELP}"; then
+            FLAGS+=(--apk)
+          else
+            echo "::warning::a CLI desta lane não anuncia --apk; o build de release vai gerar AAB"
+          fi
+          {
+            echo ""
+            echo "flags: \`${FLAGS[*]}\`"
+            echo ""
+            echo '```'
+            echo "${HELP}" | sed -n '1,25p'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          npx --no-install tauri android build "${FLAGS[@]}"
 
-      - name: 上传 APK 产物 (Release)
-        if: ${{ github.event.inputs.build_type == 'release' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: flymd-android-release
-          path: src-tauri/gen/android/app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
+      - name: Verificar e resumir o APK
+        run: |
+          set -euo pipefail
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' 2>/dev/null | head -1)
+          if [ -z "$APK" ]; then
+            AAB=$(find src-tauri/gen/android/app/build/outputs/bundle -name '*.aab' 2>/dev/null | head -1)
+            [ -n "$AAB" ] || { echo "::error::nem APK nem AAB foram produzidos"; exit 1; }
+            echo "::warning::só AAB foi gerado (release sem --apk): $AAB"
+            printf 'aab: %s\n' "$(sha256sum "$AAB" | cut -d' ' -f1)" > "$RUNNER_TEMP/apk.sha256"
+            exit 0
+          fi
+          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          echo "$SHA  $(basename "$APK")" > "$RUNNER_TEMP/apk.sha256"
+          BADGING=$("$ANDROID_HOME"/build-tools/*/aapt2 dump badging "$APK" 2>/dev/null | head -3 || echo "aapt2 indisponível")
+          {
+            echo ""
+            echo "| APK | valor |"
+            echo "|---|---|"
+            echo "| arquivo | \`$(basename "$APK")\` |"
+            echo "| tamanho | $(du -h "$APK" | cut -f1) |"
+            echo "| sha256 | \`$SHA\` |"
+            echo ""
+            echo '```'
+            echo "$BADGING"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 上传 AAB 产物 (Release)
-        if: ${{ github.event.inputs.build_type == 'release' }}
-        uses: actions/upload-artifact@v4
+      - name: Artefato (APK + sha256)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ref v4
         with:
-          name: flymd-android-bundle
-          path: src-tauri/gen/android/app/build/outputs/bundle/release/*.aab
+          name: flymd-android-${{ github.event.inputs.build_type || 'debug' }}
+          path: |
+            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+            src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
+            ${{ runner.temp }}/apk.sha256
           if-no-files-found: warn
+          retention-days: 14
 
-      - name: 创建 Release (仅 Release 构建)
-        if: ${{ github.event.inputs.build_type == 'release' && startsWith(github.ref, 'refs/tags/') }}
-        uses: softprops/action-gh-release@v1
+  release:
+    name: Release (tag android-v*)
+    needs: apk
+    if: ${{ startsWith(github.ref, 'refs/tags/android-v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Baixar artefato
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # ref v4
         with:
-          files: |
-            src-tauri/gen/android/app/build/outputs/apk/release/*.apk
-            src-tauri/gen/android/app/build/outputs/bundle/release/*.aab
+          path: dist
+
+      - name: Publicar (draft)
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # ref v2
+        with:
+          files: dist/**/*.apk
           draft: true
           generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
