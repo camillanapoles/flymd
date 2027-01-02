@@ -203,6 +203,7 @@ import { CONFIG_BACKUP_FILE_EXT, formatBackupTimestamp } from './core/configBack
 import { pluginNotice } from './core/pluginNotice'
 import { shouldSanitizePreview } from './core/sanitize'
 import { isLikelyLocalPath } from './core/pathUtils'
+import { getParentDir, getPathName, isMarkdownLikeDocPath } from './core/docPath'
 import {
   decodePreviewHrefPath,
   fileUrlToPreviewPath,
@@ -5275,23 +5276,8 @@ async function switchToPreviewAfterOpen() {
 
 
 // 显示/隐藏 关于 弹窗
-function getParentDir(path: string): string {
-  const p = normalizePath(path).trim()
-  const idx = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'))
-  if (idx <= 0) return ''
-  const dir = p.slice(0, idx)
-  if (/^[a-zA-Z]:$/.test(dir)) return dir + p[idx]
-  return dir
-}
-
-function getPathName(path: string): string {
-  const p = normalizePath(path).replace(/[\\/]+$/, '')
-  return p.split(/[\\/]+/).filter(Boolean).pop() || p
-}
-
-function isMarkdownLikeDocPath(path: string): boolean {
-  return /\.(md|markdown|txt)$/i.test(String(path || ''))
-}
+// getParentDir / getPathName / isMarkdownLikeDocPath 住在 src/core/docPath.ts
+// （tests/doc-path.test.mjs 钉住边界：根目录文件、盘符根、尾部斜杠）。
 
 async function isDirectoryPath(path: string): Promise<boolean> {
   try {
